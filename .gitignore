@@ -1,0 +1,39 @@
+# Environment & secrets (never commit private/service-role keys)
+.env
+.env.*
+!.env.example
+.dev.vars
+*.pem
+*.key
+*.p12
+*.pfx
+
+# OS generated files
+.DS_Store
+Thumbs.db
+Desktop.ini
+ehthumbs.db
+
+# Editor / IDE settings
+.vscode/
+.idea/
+*.sublime-project
+*.sublime-workspace
+*.swp
+*.swo
+
+# Logs & temporary files
+*.log
+*.tmp
+*.bak
+scratch/
+tmp/
+
+# Future tooling / local worker build artifacts
+node_modules/
+dist/
+.wrangler/
+
+# Note: js/config.js is intentionally NOT ignored because static hosting
+# and sw.js require it at runtime. It must only contain the public
+# Supabase publishable/anon key (protected by Row Level Security).
