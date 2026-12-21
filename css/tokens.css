@@ -1,0 +1,59 @@
+/* Lavender Dream: LIGHT tokens (default) */
+:root {
+    --bg: #F8F6FC;
+    --surface: #FFFFFF;
+    --sidebar: #F2EDFA;
+    --primary: #7651B5;
+    --primary-hover: #65439E;
+    --on-primary: #FFFFFF;
+    --border: #E9E2F2;
+    --text: #29213A;
+    --muted: #777181;
+    --selected: #EEE6FC;
+    --success: #24845B;
+    --error: #C44552;
+    --warning: #A66B18;
+    --info: #386CB5;
+    --nav-h: 60px;
+    color-scheme: light;
+}
+
+/* DARK tokens: when phone/laptop is in dark mode (and user did not force light) */
+@media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+        --bg: #191421;
+        --surface: #241D30;
+        --sidebar: #211A2C;
+        --primary: #C6A9FF;
+        --primary-hover: #D7C2FF;
+        --on-primary: #191421;
+        --border: #3A3048;
+        --text: #F6F1FC;
+        --muted: #B5AABD;
+        --selected: #3A2B50;
+        --success: #65D6A0;
+        --error: #FF8290;
+        --warning: #F5C36B;
+        --info: #8AB9FF;
+        color-scheme: dark;
+    }
+}
+
+/* DARK tokens: when user picked Dark in Profile */
+:root[data-theme="dark"] {
+    --bg: #191421;
+    --surface: #241D30;
+    --sidebar: #211A2C;
+    --primary: #C6A9FF;
+    --primary-hover: #D7C2FF;
+    --on-primary: #191421;
+    --border: #3A3048;
+    --text: #F6F1FC;
+    --muted: #B5AABD;
+    --selected: #3A2B50;
+    --success: #65D6A0;
+    --error: #FF8290;
+    --warning: #F5C36B;
+    --info: #8AB9FF;
+    color-scheme: dark;
+}

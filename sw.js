@@ -1,7 +1,31 @@
-const CACHE = "photoadda-v5";
+const CACHE = "photoadda-v10";
 const FILES = [
-  "./", "./index.html", "./css/style.css", "./js/app.js", "./js/config.js",
-  "./manifest.json", "./icons/icon-192.png", "./icons/icon-512.png",
+  "./",
+  "./index.html",
+  "./manifest.json",
+  "./css/tokens.css",
+  "./css/base.css",
+  "./css/components.css",
+  "./js/main.js",
+  "./js/router.js",
+  "./js/config.js",
+  "./js/state.js",
+  "./js/services/supabase.js",
+  "./js/services/auth.js",
+  "./js/services/groups.js",
+  "./js/services/storage.js",
+  "./js/pages/auth.js",
+  "./js/pages/feed.js",
+  "./js/pages/upload.js",
+  "./js/pages/groups.js",
+  "./js/pages/group.js",
+  "./js/pages/profile.js",
+  "./js/utils/dom.js",
+  "./js/utils/image.js",
+  "./js/utils/invite.js",
+  "./js/utils/nav-tooltip.js",
+  "./icons/icon-192.png",
+  "./icons/icon-512.png",
 ];
 
 self.addEventListener("install", (e) => {

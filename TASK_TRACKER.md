@@ -2,69 +2,61 @@
 
 **Last updated:** 2026-12-21
 
-Status legend:
-- `[x]` Completed & verified
-- `[~]` Implemented in code, **not yet runtime-tested in browser**
-- `[ ]` Pending / not implemented
+Categories:
+- **Completed** (`[x]`): verified statically or end-to-end (note clearly how verified)
+- **In Progress** (`[~]`): implemented in code, **not yet runtime-tested in browser**
+- **Pending** (`[ ]`): not implemented yet
 
-> Rule: Never mark a task `[x]` until it has been actually tested and verified.
+> Rule: Never mark an untested runtime feature as completed/verified.
 
-## Phase 0: Planning & Documentation
+## Completed
 
-- [x] Define problem, concept, free-tier stack, and theme tokens (from planning docs)
-- [x] Establish minimal 5-file workspace documentation (`README.md`, `AGENTS.md`, `docs/ARCHITECTURE.md`, `TASK_TRACKER.md`, `CURRENT_STATUS.md`) aligned with actual codebase
+- [x] Define problem, concept, free-tier stack, and Lavender Dream theme tokens (planning phase)
+- [x] Confirm vanilla HTML/CSS/JS zero-build architecture (no framework/bundler/`package.json`)
+- [x] Initialize Git repository (`main`, initial commit `e3886cd`), `.gitignore`, `.gitattributes`, remote `origin`
+- [x] Fix initial `js/app.js` syntax error & misplaced `#theme-select` logic (superseded by modular refactor)
+- [x] Fix `sw.js` precache list, `skipWaiting()` / `clients.claim()` / `cache: "no-store"`, and `index.html` `{ updateViaCache: "none" }` + `.catch(console.error)` (static check)
+- [x] Move `typeof qrcode === "undefined"` guard from `copyBtn` into `qrBtn` (preserved in `js/pages/groups.js`)
+- [x] Fix malformed `#/join/` `decodeURIComponent` risk, `activeRoute` nav highlight, `longPressed` cancel reset, `copyBtn` timer cleanup, group form in-flight button disable, and iOS safe-area bottom nav height
+- [x] Fix missing `setupGroup(param)` call, `!groupId` redirect, cancelled picker guard, upload `input.disabled`, orphan Storage cleanup on DB insert failure, and `#/upload` typo
+- [x] **Modular refactor (strict 1:1 behavior):** split `css/style.css` → `css/tokens.css`, `css/base.css`, `css/components.css`; split `js/app.js` → native ES Modules (`js/main.js`, `js/router.js`, `js/state.js`, `js/config.js`, `js/services/*`, `js/pages/*`, `js/utils/*`); moved `docs/ARCHITECTURE.md` → root `ARCHITECTURE.md` (removed `docs/`); added `supabase/schema.sql` placeholder; bumped `sw.js` once to `photoadda-v10` with updated `FILES` (static checks passed; **not yet browser-tested**)
 
-## Phase 1: Foundation (Current Prototype)
+## In Progress (Implemented, Pending Browser Testing)
 
-- [x] Confirm frontend stack of existing codebase (vanilla HTML/CSS/JS, no framework/bundler)
-- [~] Responsive app shell (`index.html`, `css/style.css`: mobile bottom nav, desktop sidebar)
-- [~] Lavender Dream CSS tokens & Light / Dark / System theme switcher (`localStorage` + `data-theme`)
-- [~] PWA manifest (`manifest.json` valid JSON), icons (verified `192x192`, `512x512`), and service worker (`sw.js`, `photoadda-v5`, passes `node --check`)
-- [x] Fix `sw.js` precache list (`./js/config.js`, `./manifest.json`), add `skipWaiting()` / `clients.claim()` / `cache: "no-store"`, and add `{ updateViaCache: "none" }` + `.catch(console.error)` in `index.html` (statically verified)
-- [x] Full static audit of all workspace files (`node --check` on `js/app.js`, `js/config.js`, `sw.js`; JSON parse on `manifest.json`; PNG dimension check)
-- [x] Fix syntax error and misplaced `#theme-select` logic in `js/app.js` (verified via `node --check`)
-- [x] Move `typeof qrcode === "undefined"` guard from `copyBtn` into `qrBtn` in `js/app.js` (verified via `node --check`)
-- [ ] Add runtime browser verification for auth, profile fetch, groups (create/join/list/copy link/QR/`#/join/CODE`), theme toggle, responsive layout, and SW registration/update
-- [x] Initialize Git repository (`git init -b main`) and create `.gitignore` and `.gitattributes` (verified with `git status`; no commit/remote push yet)
-- [ ] Make initial Git commit and push to GitHub remote
-- [ ] Document/commit Supabase SQL schema (`profiles`, `groups` with `invite_code`, `group_members`, `create_group`/`join_group` RPCs, signup trigger, RLS policies) in repo and align `name` vs `display_name`
+- [~] Responsive app shell & SVG icon nav (`index.html`, `css/base.css`, `js/utils/nav-tooltip.js`) — phone icon-only bottom bar + 1s long-press tooltip, desktop sidebar
+- [~] Lavender Dream theme system (`css/tokens.css`, `js/pages/profile.js`) — light/dark/system + `localStorage`
+- [~] PWA setup (`manifest.json`, `icons/`, `sw.js` `photoadda-v10`)
+- [~] Supabase Auth flow (`js/services/auth.js`, `js/pages/auth.js`, `js/router.js`) — login, signup, route guard, logout
+- [~] Profile page (`js/pages/profile.js`) — email, `profiles.name`, theme switcher, logout
+- [~] Groups & QR invites (`js/services/groups.js`, `js/pages/groups.js`, `js/utils/invite.js`) — create, join, list linked to `#/group/<id>`, copy link, QR toggle, `#/join/CODE` auto-join
+- [~] Group photo gallery & upload (`js/services/storage.js`, `js/pages/group.js`, `js/utils/image.js`) — client JPEG compress, private Supabase Storage `photos` bucket, `photos` table, 1h signed URLs, orphan cleanup
+
+## Pending
+
+### Foundation & Backend Verification
+- [ ] Run full end-to-end browser verification of the refactored ES Module app (auth, profile, groups, QR/`#/join/CODE`, photo upload/gallery, nav icons/tooltip, theme toggle, responsive layout, `sw.js` `photoadda-v10` activation, console errors)
+- [ ] Populate `supabase/schema.sql` with actual tables, trigger, RPCs, Storage bucket setup, and RLS policies (user will provide SQL), and audit security
+- [ ] Commit and push modular refactor to `origin/main` (user controls commits/pushes)
 - [ ] Confirm custom heading and body fonts (currently `system-ui, sans-serif`)
-- [ ] Set up Cloudflare Pages deployment connected to GitHub
-- [ ] Add dynamic dark-mode `theme-color` meta tag support and PWA install prompt (`beforeinstallprompt`)
+- [ ] Set up Cloudflare Pages / GitHub Pages deployment and verify production HTTPS behavior
 
-## Phase 2: Auth, Onboarding & Social
+### Minor Code Cleanups (Deferred from 1:1 Refactor)
+- [ ] Check & display `profiles` query `error` in `js/pages/profile.js`
+- [ ] Clear stale `#grp-msg` when `load()` runs in `js/pages/groups.js`
+- [ ] Skip long-press nav tooltip on desktop mouse interactions where labels are visible
+- [ ] Clear `localStorage.pendingJoin` if user explicitly signs out (or decide intended UX)
+- [ ] Add dynamic dark-mode `theme-color` meta tag, PWA install prompt (`beforeinstallprompt`), and SRI/CSP review
+- [ ] Deduplicate `.group-item` / split `.nav a` CSS rules
 
-- [~] Email/password login and signup screens (`js/app.js` + Supabase Auth)
-- [~] Auth route guard & logout flow (`js/app.js`)
-- [~] Profile page displaying email, `profiles.name`, theme selector, and logout
-- [ ] Add error handling / loading feedback for `profiles` query and unknown-route handling in `render()`
+### Features (Phases 2–5)
 - [ ] Profile photo and 3–5 selfie capture
-- [ ] Gallery permission step (system photo picker)
-- [ ] Add a friend & friend list
-- [~] Groups page (`#/groups`): create group (`create_group` RPC), join with invite code (`join_group` RPC), list user groups (`group_members` + `groups`, null-guarded `m.groups`), copy invite link, and toggle QR code (`qrcode-generator@1.4.4`, guarded in `qrBtn`) (`js/app.js`, `css/style.css`; static checks passed, untested in browser)
-- [~] Invite link auto-join (`#/join/CODE`): saves `pendingJoin` in `sessionStorage` and calls `join_group` RPC after sign-in (`js/app.js`; untested in browser)
-- [ ] Harden `#/groups` & `#/join` edge cases (use `localStorage` for `pendingJoin` across email-confirmation tabs, URI-encode/decode invite code, show success flash on auto-join, reject whitespace-only inputs after `.trim()`, disable submit buttons while RPC runs, clear stale `#grp-msg` on `load()`, reset copy button label)
-- [ ] Add QR camera scanner (in-app scanning beyond native phone camera) and decide whether to migrate `groups.invite_code` to expiring single-use `invites` tokens
-
-## Phase 3: Photos & Storage
-
-- [ ] Cloudflare R2 bucket and Cloudflare Worker for presigned upload URLs
-- [ ] Replace `#/upload` placeholder with photo picker, client-side compression, thumbnail generation, upload progress, and offline retry queue
-- [ ] Group detail / per-group photo views (beyond current `#/groups` list & invite-code UI)
-- [ ] Replace `#/feed` hardcoded placeholder with real group photos and realtime updates
-- [ ] Photo viewer, single download, and ZIP download
-
-## Phase 4: AI Face Matching
-
-- [ ] Select face library (`face-api.js` or `Human`) and evaluate accuracy on real trip photos
-- [ ] Selfie embeddings & in-browser face scan on upload
-- [ ] Match logic (`pgvector` or client cosine similarity) and `photo_people` table
-- [ ] Two-section feed powered by real matches (`Photos with you` / `Other photos`)
-- [ ] `"Not me"` and `"Maybe you"` confirmation controls and threshold tuning
-
-## Phase 5: Privacy, Polish & Launch
-
-- [ ] Biometric privacy consent screen, delete my face data, and account deletion
-- [ ] Web Push notifications
-- [ ] Storage cleanup / auto-delete policy
+- [ ] Friends list / add friend flow
+- [ ] QR in-app camera scanner & decision on expiring single-use `invites` tokens
+- [ ] Direct group-picker flow inside `#/upload` (currently helper text pointing to `#/groups`)
+- [ ] Replace `#/feed` placeholder with real group photos and realtime updates
+- [ ] Thumbnails, upload progress/retry queue, offline queue, in-app photo viewer, delete/download/ZIP
+- [ ] Decide Supabase Storage vs. Cloudflare R2 + Worker presigned URLs
+- [ ] AI face matching (choose `face-api.js` or `Human`, selfie embeddings, `photo_faces`/`photo_people`, `"Photos with you"` / `"Other photos"`, `"Maybe you"` / `"Not me"`)
+- [ ] Biometric privacy consent screen, delete my face data, account deletion
+- [ ] Web Push notifications & storage auto-delete cleanup policy
 - [ ] Cross-device manual testing (Android, iOS, desktop)

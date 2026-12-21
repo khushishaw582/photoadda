@@ -1,0 +1,10 @@
+-- PhotoAdda Supabase SQL schema placeholder
+-- Paste your actual tables, triggers, RPC functions, Storage bucket setup,
+-- and Row Level Security (RLS) policies here.
+--
+-- Do NOT invent unverified SQL. Client code currently references:
+--   Tables: profiles (id, name), groups (id, name, invite_code),
+--           group_members (user_id, role, groups FK),
+--           photos (id, group_id, uploader_id, file_path, taken_at, created_at)
+--   RPCs:   create_group(gname), join_group(code)
+--   Bucket: photos (private, signed URLs)

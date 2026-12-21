@@ -2,58 +2,87 @@
 
 **Last updated:** 2026-12-21
 
-Instructions for AI coding assistants (and contributors) working in `d:\photoAdda`.
+Shared instructions for **all** AI coding assistants (Antigravity, Claude Free, and others) and human contributors working on PhotoAdda (`d:\photoAdda`).
 
-## 1. Before Making Any Changes
+## 1. Multi-AI Workflow & Source of Truth
 
-1. **Read all 5 documentation files first** before modifying code or docs:
-   - `README.md`
+- **GitHub is the shared source of truth** (`origin`: `https://github.com/khushishaw582/photoadda.git`, branch `main`).
+- Different AI assistants have different workspace access (e.g., Claude Free may require uploading the 5 root `.md` docs and relevant source files manually — do not assume it can read local files automatically).
+- Keep documentation concise, accurate, and synchronized so any assistant can resume work without repeated re-explanation.
+
+## 2. Before Making Any Changes
+
+1. **Read all 5 root documentation files first:**
    - `AGENTS.md`
-   - `docs/ARCHITECTURE.md`
+   - `README.md`
+   - `ARCHITECTURE.md`
    - `TASK_TRACKER.md`
    - `CURRENT_STATUS.md`
-2. **Inspect the actual files** you plan to touch. Never assume a feature, table, column, build tool, or dependency exists just because it was planned in docs.
+2. **Inspect the actual source files** you plan to touch (and `supabase/schema.sql` once populated). Never assume a feature, table, column, policy, or dependency exists just because it was planned.
 3. **Never overwrite existing documentation blindly** — inspect it first and preserve accurate context.
 
-## 2. Current Codebase Reality
+## 3. Current Codebase Reality
 
-- **No framework, no bundler, no `package.json`.** This is a plain HTML/CSS/JS SPA served statically. Do not introduce React/Vite/npm dependencies unless explicitly requested.
-- **Global scripts (order matters in `index.html`):**
-  1. Supabase JS SDK v2 CDN (`window.supabase`)
-  2. `js/config.js` (defines global `SUPABASE_URL`, `SUPABASE_KEY`)
-  3. `qrcode-generator@1.4.4` CDN (`window.qrcode`)
-  4. `js/app.js` (uses `supabase`, `SUPABASE_URL`, `SUPABASE_KEY`, `qrcode`)
-- **Local Git repository** is initialized (`main` branch) with `.gitignore` and `.gitattributes`, though no initial commit or remote push has been made yet.
-- **No backend/worker code or SQL migrations** exist in this workspace.
-- **No automated test suite** exists. JavaScript syntax can be checked with `node --check js/app.js`.
+- **No framework, no bundler, no `package.json`.** Plain HTML/CSS + **native ES Modules** (`<script type="module" src="js/main.js"></script>`). Do not introduce React, TypeScript, Vite, or npm dependencies without explicit user approval.
+- **Global CDN scripts loaded before `js/main.js` in `index.html`:**
+  1. `@supabase/supabase-js@2` (`window.supabase`) — used in `js/services/supabase.js`
+  2. `qrcode-generator@1.4.4` (`window.qrcode`) — used in `js/pages/groups.js`
+- **Module layout:**
+  - `css/`: `tokens.css` → `base.css` → `components.css` (order matters!)
+  - `js/`: `main.js`, `router.js`, `config.js`, `state.js`
+  - `js/services/`: `supabase.js`, `auth.js`, `groups.js`, `storage.js`
+  - `js/pages/`: `auth.js`, `feed.js`, `upload.js`, `groups.js`, `group.js`, `profile.js`
+  - `js/utils/`: `dom.js`, `image.js`, `invite.js`, `nav-tooltip.js`
+- **Database schema:** `supabase/schema.sql` is currently a placeholder waiting for the user's real SQL. Never invent schema details or RLS policies.
+- **No automated test suite.** Use `node --check <file>` for syntax checks (with ESM supported via `.js` / `--input-type=module` when needed).
 
-## 3. Documentation Sync Rules
+## 4. Strict Documentation Rules
 
-- Update the relevant documentation **after completing and testing** a feature or fix.
-- **Never mark untested features as completed/verified.** Distinguish clearly between:
-  - code implemented + syntax-checked only,
-  - manually tested in browser / verified end-to-end,
+- **Maintain exactly 5 root documentation files:** `README.md`, `AGENTS.md`, `ARCHITECTURE.md`, `TASK_TRACKER.md`, `CURRENT_STATUS.md`.
+- Do **not** create extra docs (`DATABASE.md`, `FEATURES.md`, `DEPLOYMENT.md`, `CLAUDE.md`, etc.) unless the user explicitly asks for them.
+- Update relevant docs after completing a feature, refactor, or fix:
+  - `ARCHITECTURE.md` if structure, module responsibilities, flows, or SW rules change.
+  - `TASK_TRACKER.md` and `CURRENT_STATUS.md` after every significant change.
+  - `README.md` / `AGENTS.md` if setup, stack, structure, or rules change.
+- **Never mark untested features as verified.** Clearly distinguish:
+  - statically checked only (e.g., `node --check`),
+  - runtime-tested in a browser,
   - placeholder / stub UI,
   - planned only.
-- **Do not create additional documentation files** unless the user explicitly asks for them. Only maintain these 5 files: `README.md`, `AGENTS.md`, `docs/ARCHITECTURE.md`, `TASK_TRACKER.md`, `CURRENT_STATUS.md`.
-- Keep the `Last updated` date in sync when updating docs.
-- Keep docs concise and accurate — remove outdated claims when code changes.
+- Keep `Last updated` dates consistent.
 
-## 4. Coding & Product Constraints
+## 5. Architecture & Coding Rules
 
 - **Free-only stack:** Do not introduce paid services or dependencies.
-- **Responsive design:** Every screen must work on mobile (`< 768px`, bottom nav) and desktop (`>= 768px`, 200px left sidebar).
-- **Theme support (Lavender Dream):** Every screen must support light, dark, and system themes. Use CSS custom properties (`--bg`, `--surface`, `--sidebar`, `--primary`, `--primary-hover`, `--on-primary`, `--border`, `--text`, `--muted`, `--selected`, `--success`, `--error`, `--warning`, `--info`) instead of hardcoded hex colors.
-- **Safe DOM rendering:** Prefer `textContent` for untrusted user data (as currently done for `#p-name` and `#p-email`). Be cautious with `innerHTML` template literals.
-- **Service worker cache:** When adding or renaming local static assets loaded at startup, check `FILES` and bump `CACHE` in `sw.js`.
-- **Privacy & secrets:** Never commit private/service-role keys or server secrets. Only the Supabase publishable/anon key belongs in client-side code, protected by Row Level Security. Face data (when built) is biometric: requires opt-in consent, group-scoped access, and user deletion.
-- **Small, focused edits:** Make one logical change at a time; avoid unrelated refactors.
-- **Naming:** Use `PhotoAdda` consistently as the user-facing product name.
+- **Separation of concerns:** Keep Supabase/API calls in `js/services/`, view rendering & event wiring in `js/pages/`, pure helpers in `js/utils/`, routing in `js/router.js`, and shared state in `js/state.js`. Avoid over-engineering.
+- **Responsive design:** Every screen must work on mobile (`< 768px`, bottom nav with iOS safe-area support) and desktop (`>= 768px`, 200px left sidebar).
+- **Theme support (Lavender Dream):** Every screen must support light, dark, and system themes using CSS custom properties from `css/tokens.css` (no hardcoded hex colors in components).
+- **Safe DOM rendering:** Always use `textContent` / `createElement` for untrusted user data. Be careful with `innerHTML`.
+- **Small, focused edits:** Preserve existing working functionality; avoid unrelated refactors.
+- **Product naming:** Use `PhotoAdda` consistently.
+- **Never automatically `git commit`, `git push`, delete, or discard uncommitted user changes.**
 
-## 5. Verification Checklist
+## 6. Service Worker Cache Management (`sw.js`)
 
-Before declaring a task complete:
-1. Run `node --check js/app.js` (and any other edited JS files, e.g., `sw.js`, `js/config.js`).
-2. Note clearly what was **tested in a browser** versus what was **only statically verified**.
-3. Update `TASK_TRACKER.md` and `CURRENT_STATUS.md` (plus `README.md`, `docs/ARCHITECTURE.md`, and `AGENTS.md` if affected).
-4. Confirm no unrequested documentation or scratch files were created inside `d:\photoAdda`.
+Current cache: `const CACHE = "photoadda-v10";`
+
+1. Do **not** bump `CACHE` after every code edit or for **documentation-only** changes.
+2. Bump `CACHE` once when precached application files change and a new cache generation is required (e.g., after moving/adding/renaming files).
+3. Keep `FILES` synchronized with actual local startup asset paths (never list missing paths or external CDNs).
+4. Keep obsolete cache deletion in `activate`, and preserve network-first (`cache: "no-store"`) + offline precache fallback.
+5. **Never cache private photos, signed URLs, or sensitive authenticated API responses.**
+
+## 7. Security & Data Protection
+
+- **Never commit private/service-role keys or server secrets.** Only the Supabase publishable/anon key belongs in `js/config.js`, protected by Row Level Security. Do not print secret credentials in chat or docs.
+- **Keep photo storage private:** Never make the `photos` bucket public; serve photos through short-lived signed URLs scoped by group membership RLS.
+- **Do not weaken RLS policies or auth checks.** Explain any needed dashboard/SQL changes and ask the user first.
+- **Biometric privacy (when face matching is built):** Requires opt-in consent, group-scoped access, and user-initiated deletion.
+
+## 8. Post-Change Checklist
+
+1. Verify syntax and imports for every modified JS file (`node --check`).
+2. Verify all relative CSS/JS/SW paths match actual files on disk.
+3. State clearly what was **tested in a browser** vs. **statically verified only**.
+4. Update the affected docs (out of the 5 root `.md` files).
+5. Report all created, modified, moved, or deleted files and remaining pending items.

@@ -2,69 +2,92 @@
 
 > Share trip photos once. Everyone gets theirs.
 
-**Last updated:** 2026-12-21 | **Status:** Early prototype (auth shell, theme system, groups/QR invite UI, and PWA base implemented; photo upload/feed/AI features not yet built)
+**Last updated:** 2026-12-21 | **Status:** Early modular prototype (auth, theme, groups/QR invites, per-group Supabase Storage photo upload/gallery, and PWA base implemented; Feed/AI features not yet built)
 
 ## Overview
 
 PhotoAdda is a responsive web app (PWA) for sharing trip photos among friends. The planned product uses in-browser face matching so each person sees **Photos with you** first and remaining group photos below, with QR-code invites for unregistered friends.
 
-Right now, the repository contains a **vanilla HTML/CSS/JS frontend prototype** connected to Supabase Auth and group RPCs/tables, with placeholder screens for Feed and Upload.
+The codebase is a **zero-build vanilla HTML, CSS, and native ES Module JavaScript SPA** connected directly to Supabase (Auth, Postgres, RPCs, and private Storage).
 
-## Actual Implemented State
+## Implemented vs. Planned Features
 
 | Area | Status | Notes |
 |---|---|---|
-| Responsive app shell & hash router | Implemented (untested in browser) | Bottom nav on mobile (`< 768px`), left sidebar on desktop (`>= 768px`) |
-| Lavender Dream light/dark/system theme | Implemented (untested in browser) | CSS variables, `localStorage` persistence, selector on Profile page |
-| PWA manifest & service worker | Implemented (static checks passed; untested in browser) | `manifest.json` valid JSON, icons verified `192x192` / `512x512`, `sw.js` (`photoadda-v5`, `skipWaiting`, `clients.claim`, network-first with `cache: "no-store"`, full local `FILES` list) |
-| Login / Signup / Logout via Supabase Auth | Implemented (static checks passed; untested in browser) | Email/password auth with route guard; `js/app.js` & `js/config.js` pass `node --check` |
+| Responsive app shell & hash router | Implemented (untested in browser) | Icon-only bottom nav on mobile (`< 768px`, 1s long-press tooltip), icon + label left sidebar on desktop (`>= 768px`), iOS safe-area height fix |
+| Lavender Dream light/dark/system theme | Implemented (untested in browser) | CSS custom properties (`css/tokens.css`), `localStorage` persistence, selector on Profile page |
+| PWA manifest & service worker | Implemented (static checks passed; untested in browser) | `manifest.json`, icons (`192x192`, `512x512`), `sw.js` (`photoadda-v10`, `skipWaiting`, `clients.claim`, network-first `cache: "no-store"`, full local `FILES` list) |
+| Login / Signup / Logout via Supabase Auth | Implemented (static checks passed; untested in browser) | Email/password auth with route guard |
 | Profile page (name, email, theme, logout) | Implemented (untested in browser) | Queries `profiles.name` from Supabase |
-| Groups (`#/groups`) & Invite Links/QR (`#/join/CODE`) | Implemented (static checks passed; untested in browser) | Create group (`create_group` RPC), join by code (`join_group` RPC), list groups (`group_members` + `groups`), copy invite link, toggle QR code (`qrcode-generator@1.4.4`), auto-join via `sessionStorage` `pendingJoin` |
+| Groups (`#/groups`) & Invite Links/QR (`#/join/CODE`) | Implemented (static checks passed; untested in browser) | Create group (`create_group` RPC), join by code (`join_group` RPC), list groups (`group_members` + `groups`) linked to `#/group/<id>`, copy invite link (2s reset), toggle QR code (`qrcode-generator@1.4.4`), `localStorage.pendingJoin` auto-join with success/error `flash` |
+| Group Photo Gallery & Upload (`#/group/<id>`) | Implemented (static checks passed; untested in browser) | Client-side JPEG compress (max 1600px, quality 0.8), upload to private **Supabase Storage** bucket `photos`, insert row into `photos` table (removes storage object on DB insert failure), display via 1-hour signed URLs |
+| Upload tab (`#/upload`) | Helper text only | Points users to open a group from **Groups** and tap **Add photos** |
 | Feed (`#/feed`) | Placeholder UI only | Hardcoded `"Goa Trip"` heading and 7 empty `.photo` divs |
-| Upload (`#/upload`) | Placeholder UI only | `"Coming soon."` |
-| Photo storage (R2/Worker), friends, face AI, notifications, ZIP download | Planned only | No code exists in this repository |
+| Face AI, friends list, thumbnails, retry queue, photo viewer/delete/ZIP, Web Push, Cloudflare R2/Worker | Planned only | No code exists in this repository |
 
-## Tech Stack (Actual Codebase)
+## Tech Stack
 
-| Part | Actual Implementation |
+| Part | Implementation |
 |---|---|
-| Frontend | Vanilla HTML5, CSS3, ES6 JavaScript (no framework, no bundler, no `package.json`) |
-| Backend / Auth / DB | Supabase JS SDK v2 loaded from CDN (`https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2`) |
-| QR Generation | `qrcode-generator@1.4.4` loaded from CDN (`https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js`) |
-| Styling / Theme | Custom CSS variables (`Lavender Dream` palette), `system-ui, sans-serif` font |
+| Frontend | Vanilla HTML5, CSS3 (3 files), Native ES Modules (no framework, no bundler, no `package.json`) |
+| Backend / Auth / DB / Storage | Supabase JS SDK v2 CDN (`@supabase/supabase-js@2`) — Auth, Postgres, RPCs, private `photos` Storage bucket |
+| QR Generation | `qrcode-generator@1.4.4` CDN (`qrcode.js`) |
+| Styling / Theme | Custom CSS variables (`Lavender Dream`), `system-ui, sans-serif` |
 | PWA | `manifest.json` + manual Service Worker (`sw.js`) |
-| Planned (not yet added) | Cloudflare Pages, Cloudflare R2, Cloudflare Workers, in-browser face AI (`face-api.js` or `Human`), pgvector, Web Push |
+| Version Control / Hosting | GitHub (`origin`: `khushishaw582/photoadda.git`); static hosting target (e.g., Cloudflare Pages / GitHub Pages) |
 
 ## Project Structure
 
 ```text
 photoAdda/
-├── index.html          # SPA shell, theme preload, Supabase + QR CDNs, SW registration
-├── manifest.json       # PWA manifest (standalone, icons, theme/background colors)
-├── sw.js               # Service worker (photoadda-v5, skipWaiting/clients.claim, no-store net-first)
+├── index.html                  # SPA shell, SVG nav, theme preload, CDN scripts, module entry
+├── manifest.json               # PWA manifest (standalone, icons, theme/background colors)
+├── sw.js                       # Service worker (photoadda-v10, network-first no-store)
+├── .gitignore                  # Ignores secrets, OS/editor files, logs, temp/build artifacts
+├── .gitattributes              # LF line endings, binary assets
 ├── css/
-│   └── style.css       # Theme tokens, responsive layout, auth/form/group/QR styles
+│   ├── tokens.css              # Lavender Dream light/dark/system CSS variables
+│   ├── base.css                # Reset, typography, layout, responsive nav + long-press tooltip
+│   └── components.css          # Photo grid, auth/forms, cards, groups/QR, buttons, messages
 ├── js/
-│   ├── config.js       # SUPABASE_URL and SUPABASE_KEY globals
-│   └── app.js          # Supabase client, hash router, auth guard, groups/QR, page templates
+│   ├── main.js                 # Entry point: initializes nav tooltip, hashchange listener, initial render
+│   ├── router.js               # Hash router, pendingJoin auto-join, auth guard, active nav highlight
+│   ├── config.js               # Exported SUPABASE_URL and SUPABASE_KEY (publishable key)
+│   ├── state.js                # Shared runtime state (currentUser, flash)
+│   ├── services/
+│   │   ├── supabase.js         # Single Supabase client instance (db)
+│   │   ├── auth.js             # Auth session/login/signup/logout + profile name query
+│   │   ├── groups.js           # Group list/get + create_group/join_group RPCs
+│   │   └── storage.js          # Group photo queries, signed URLs, upload/insert/remove
+│   ├── pages/
+│   │   ├── auth.js             # Login & signup views and form submit handler
+│   │   ├── feed.js             # Feed placeholder view
+│   │   ├── upload.js           # Upload helper view
+│   │   ├── groups.js           # Groups CRUD, copy link, QR toggle
+│   │   ├── group.js            # Group photo gallery + multi-file upload
+│   │   └── profile.js          # Profile info, theme selector, logout
+│   └── utils/
+│       ├── dom.js              # say() status message helper
+│       ├── image.js            # compress() canvas JPEG resizer
+│       ├── invite.js           # safeDecode(), pendingJoin storage, buildInviteLink()
+│       └── nav-tooltip.js      # 1s long-press nav icon tooltip
 ├── icons/
-│   ├── icon-192.png    # 192x192 app icon
-│   └── icon-512.png    # 512x512 app icon
-├── docs/
-│   └── ARCHITECTURE.md # Current & planned architecture and data flow
-├── .gitignore          # Ignores secrets, OS/editor files, logs, and temp/build artifacts
-├── .gitattributes      # Normalizes LF line endings and marks binary assets
-├── README.md           # Project overview and setup
-├── AGENTS.md           # Rules for AI coding assistants
-├── TASK_TRACKER.md     # Task breakdown and verification status
-└── CURRENT_STATUS.md   # Last completed work, current task, issues, next steps
+│   ├── icon-192.png            # 192x192 app icon
+│   └── icon-512.png            # 512x512 app icon
+├── supabase/
+│   └── schema.sql              # Placeholder for user-supplied Supabase SQL schema & RLS policies
+├── README.md                   # Project overview, stack, structure, setup
+├── AGENTS.md                   # Shared instructions for all AI coding assistants
+├── ARCHITECTURE.md             # Architecture, module map, data flow, theme tokens, SW rules
+├── TASK_TRACKER.md             # Completed / In Progress / Pending tasks
+└── CURRENT_STATUS.md           # Current state, known issues, next steps, changelog
 ```
 
 ## Local Setup
 
 No build step or package installation is required.
 
-1. Serve the project root over HTTP (do not open `index.html` via `file://`, because service workers and some browser features require `http://localhost` or HTTPS). For example, using Python or Node:
+1. Serve the project root over HTTP (required for both **ES Modules** and **Service Workers** — do not open `index.html` via `file://`):
    ```bash
    python -m http.server 8000
    ```
@@ -72,26 +95,24 @@ No build step or package installation is required.
    ```bash
    npx serve .
    ```
-2. Open `http://localhost:8000` in a browser.
-3. **Supabase configuration:** `js/config.js` currently defines `SUPABASE_URL` and `SUPABASE_KEY` (publishable key). To point to your own Supabase project, replace those values and ensure:
-   - Email/password Auth is enabled.
-   - A `profiles` table exists with `id` (matching `auth.users.id`) and `name` columns, with Row Level Security policies allowing a user to read their own profile.
-   - A database trigger populates `profiles.name` from `raw_user_meta_data->>'name'` on signup (referenced in `js/app.js`).
-   - `groups` (`id`, `name`, `invite_code`), `group_members` (`user_id`, `role`, group foreign key), and RPCs `create_group(gname)` and `join_group(code)` exist with appropriate RLS policies.
-   - *Note: No SQL migration files are included in this repository yet.*
-4. **Static checks (optional, requires Node.js):**
-   ```bash
-   node --check js/app.js
-   node --check js/config.js
-   node --check sw.js
-   ```
+2. Open `http://localhost:8000` in a browser (`localhost` or HTTPS is also required for `crypto.randomUUID()` during photo uploads).
+3. **Supabase configuration:** `js/config.js` exports `SUPABASE_URL` and `SUPABASE_KEY` (public publishable key). Replace them with your own project's values if self-hosting, and ensure the required tables, RPCs, trigger, private `photos` Storage bucket, and RLS policies are configured (paste your real SQL into `supabase/schema.sql`).
+4. **Static syntax checks (requires Node.js):**
+   Check `sw.js` and JS modules via `node --check <file>` (see `AGENTS.md`).
+
+## Deployment Overview
+
+Because PhotoAdda uses plain static files (HTML, CSS, native ES Modules), it can be deployed directly to any static host (e.g., Cloudflare Pages or GitHub Pages) with:
+- **Build command:** *(none)*
+- **Output directory:** `/` (repo root)
+- Ensure HTTPS is enabled (required for PWA, Service Worker, Clipboard API, and `crypto.randomUUID()`).
 
 ## Documentation
 
 | File | Purpose |
 |---|---|
-| `README.md` | Project overview, actual stack, structure, and setup |
-| `AGENTS.md` | Instructions and rules for AI coding assistants |
-| `docs/ARCHITECTURE.md` | Current system architecture, data flow, theme tokens, and planned target design |
-| `TASK_TRACKER.md` | Completed, ongoing, untested, and pending tasks |
-| `CURRENT_STATUS.md` | Latest completed work, current task, known issues, and next steps |
+| `README.md` | Project overview, stack, structure, and local setup |
+| `AGENTS.md` | Shared workflow & rules for Antigravity, Claude Free, and other AI assistants |
+| `ARCHITECTURE.md` | Modular architecture, data flow, Supabase integration, theme tokens, and SW policy |
+| `TASK_TRACKER.md` | Completed, In Progress, and Pending tasks |
+| `CURRENT_STATUS.md` | Latest state, known issues/risks, next steps, and changelog |
