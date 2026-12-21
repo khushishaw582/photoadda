@@ -33,7 +33,7 @@ Shared instructions for **all** AI coding assistants (Antigravity, Claude Free, 
   - `js/services/`: `supabase.js`, `auth.js`, `groups.js`, `storage.js`
   - `js/pages/`: `auth.js`, `feed.js`, `upload.js`, `groups.js`, `group.js`, `profile.js`
   - `js/utils/`: `dom.js`, `image.js`, `invite.js`, `nav-tooltip.js`
-- **Database schema:** `supabase/schema.sql` is currently a placeholder waiting for the user's real SQL. Never invent schema details or RLS policies.
+- **Database schema:** `supabase/schema.sql` contains the verified live snapshot (tables, constraints, triggers, RPCs, buckets, RLS policies, and audit notes). Never invent unverified schema details or weaken RLS policies.
 - **No automated test suite.** Use `node --check <file>` for syntax checks (with ESM supported via `.js` / `--input-type=module` when needed).
 
 ## 4. Strict Documentation Rules
@@ -64,7 +64,7 @@ Shared instructions for **all** AI coding assistants (Antigravity, Claude Free, 
 
 ## 6. Service Worker Cache Management (`sw.js`)
 
-Current cache: `const CACHE = "photoadda-v10";`
+Current cache: `const CACHE = "photoadda-v22";`
 
 1. Do **not** bump `CACHE` after every code edit or for **documentation-only** changes.
 2. Bump `CACHE` once when precached application files change and a new cache generation is required (e.g., after moving/adding/renaming files).
@@ -75,7 +75,7 @@ Current cache: `const CACHE = "photoadda-v10";`
 ## 7. Security & Data Protection
 
 - **Never commit private/service-role keys or server secrets.** Only the Supabase publishable/anon key belongs in `js/config.js`, protected by Row Level Security. Do not print secret credentials in chat or docs.
-- **Keep photo storage private:** Never make the `photos` bucket public; serve photos through short-lived signed URLs scoped by group membership RLS.
+- **Keep photo storage private:** Never make the `photos` or `avatars` buckets public; serve images through short-lived signed URLs scoped by RLS.
 - **Do not weaken RLS policies or auth checks.** Explain any needed dashboard/SQL changes and ask the user first.
 - **Biometric privacy (when face matching is built):** Requires opt-in consent, group-scoped access, and user-initiated deletion.
 

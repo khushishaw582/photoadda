@@ -2,7 +2,7 @@
 
 > Share trip photos once. Everyone gets theirs.
 
-**Last updated:** 2026-12-21 | **Status:** Early modular prototype (auth, theme, groups/QR invites, per-group Supabase Storage photo upload/gallery, and PWA base implemented; Feed/AI features not yet built)
+**Last updated:** 2026-12-21 | **Status:** Early modular prototype (auth, theme, groups/QR invites, per-group upload/gallery, dynamic recent-photos feed, and PWA base implemented; AI face matching not yet built)
 
 ## Overview
 
@@ -14,15 +14,15 @@ The codebase is a **zero-build vanilla HTML, CSS, and native ES Module JavaScrip
 
 | Area | Status | Notes |
 |---|---|---|
-| Responsive app shell & hash router | Implemented (untested in browser) | Icon-only bottom nav on mobile (`< 768px`, 1s long-press tooltip), icon + label left sidebar on desktop (`>= 768px`), iOS safe-area height fix |
-| Lavender Dream light/dark/system theme | Implemented (untested in browser) | CSS custom properties (`css/tokens.css`), `localStorage` persistence, selector on Profile page |
-| PWA manifest & service worker | Implemented (static checks passed; untested in browser) | `manifest.json`, icons (`192x192`, `512x512`), `sw.js` (`photoadda-v10`, `skipWaiting`, `clients.claim`, network-first `cache: "no-store"`, full local `FILES` list) |
-| Login / Signup / Logout via Supabase Auth | Implemented (static checks passed; untested in browser) | Email/password auth with route guard |
-| Profile page (name, email, theme, logout) | Implemented (untested in browser) | Queries `profiles.name` from Supabase |
-| Groups (`#/groups`) & Invite Links/QR (`#/join/CODE`) | Implemented (static checks passed; untested in browser) | Create group (`create_group` RPC), join by code (`join_group` RPC), list groups (`group_members` + `groups`) linked to `#/group/<id>`, copy invite link (2s reset), toggle QR code (`qrcode-generator@1.4.4`), `localStorage.pendingJoin` auto-join with success/error `flash` |
-| Group Photo Gallery & Upload (`#/group/<id>`) | Implemented (static checks passed; untested in browser) | Client-side JPEG compress (max 1600px, quality 0.8), upload to private **Supabase Storage** bucket `photos`, insert row into `photos` table (removes storage object on DB insert failure), display via 1-hour signed URLs |
+| Responsive app shell & hash router | Desktop verified in browser; mobile untested | Icon-only bottom nav on mobile (`< 768px`, 1s long-press tooltip), icon + label left sidebar on desktop (`>= 768px`), iOS safe-area height fix |
+| Lavender Dream light/dark/system theme | Light verified in browser; dark/system untested | CSS custom properties (`css/tokens.css`), `localStorage` persistence, selector on Profile page |
+| PWA manifest & service worker | Static checks passed; offline/update untested | `manifest.json`, icons (`192x192`, `512x512`), `sw.js` (`photoadda-v11`, `skipWaiting`, `clients.claim`, `cache: "no-store"` on install precache & fetch, full local `FILES` list) |
+| Login / Signup / Logout via Supabase Auth | Static checks passed; untested in browser | Email/password auth with route guard |
+| Profile page (name, email, theme, logout) | Display verified in browser; logout untested | Queries `profiles.name` from Supabase |
+| Groups (`#/groups`) & Invite Links/QR (`#/join/CODE`) | List verified in browser; create/join/QR/copy untested | Create group (`create_group` RPC), join by code (`join_group` RPC), list groups (`group_members` + `groups`) linked to `#/group/<id>`, copy invite link (2s reset), toggle QR code (`qrcode-generator@1.4.4`), `localStorage.pendingJoin` auto-join with success/error `flash` |
+| Group Photo Gallery & Upload (`#/group/<id>`) | Gallery display verified in browser; upload untested | Client-side JPEG compress (max 1600px, quality 0.8), upload to private **Supabase Storage** bucket `photos`, insert row into `photos` table (removes storage object on DB insert failure), display via 1-hour signed URLs |
+| Feed (`#/feed`) | Implemented (static checks passed; awaiting browser reload) | Loads up to 60 recent photos (`listRecentPhotos(60)`), groups them into sections per group with clickable group header links and 1-hour signed URLs (relies on RLS for group scoping) |
 | Upload tab (`#/upload`) | Helper text only | Points users to open a group from **Groups** and tap **Add photos** |
-| Feed (`#/feed`) | Placeholder UI only | Hardcoded `"Goa Trip"` heading and 7 empty `.photo` divs |
 | Face AI, friends list, thumbnails, retry queue, photo viewer/delete/ZIP, Web Push, Cloudflare R2/Worker | Planned only | No code exists in this repository |
 
 ## Tech Stack
@@ -42,7 +42,7 @@ The codebase is a **zero-build vanilla HTML, CSS, and native ES Module JavaScrip
 photoAdda/
 ├── index.html                  # SPA shell, SVG nav, theme preload, CDN scripts, module entry
 ├── manifest.json               # PWA manifest (standalone, icons, theme/background colors)
-├── sw.js                       # Service worker (photoadda-v10, network-first no-store)
+├── sw.js                       # Service worker (photoadda-v11, network-first no-store)
 ├── .gitignore                  # Ignores secrets, OS/editor files, logs, temp/build artifacts
 ├── .gitattributes              # LF line endings, binary assets
 ├── css/
@@ -58,10 +58,10 @@ photoAdda/
 │   │   ├── supabase.js         # Single Supabase client instance (db)
 │   │   ├── auth.js             # Auth session/login/signup/logout + profile name query
 │   │   ├── groups.js           # Group list/get + create_group/join_group RPCs
-│   │   └── storage.js          # Group photo queries, signed URLs, upload/insert/remove
+│   │   ├── storage.js          # Group/recent photo queries, signed URLs, upload/insert/remove
 │   ├── pages/
 │   │   ├── auth.js             # Login & signup views and form submit handler
-│   │   ├── feed.js             # Feed placeholder view
+│   │   ├── feed.js             # Recent photos feed grouped by group (signed URLs)
 │   │   ├── upload.js           # Upload helper view
 │   │   ├── groups.js           # Groups CRUD, copy link, QR toggle
 │   │   ├── group.js            # Group photo gallery + multi-file upload

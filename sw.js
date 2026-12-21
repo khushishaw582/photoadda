@@ -1,4 +1,4 @@
-const CACHE = "photoadda-v10";
+const CACHE = "photoadda-v22";
 const FILES = [
   "./",
   "./index.html",
@@ -30,7 +30,11 @@ const FILES = [
 
 self.addEventListener("install", (e) => {
   self.skipWaiting(); // new worker starts at once, no waiting for tabs to close
-  e.waitUntil(caches.open(CACHE).then((c) => c.addAll(FILES)));
+  e.waitUntil(
+    caches.open(CACHE).then((c) =>
+      c.addAll(FILES.map((url) => new Request(url, { cache: "no-store" })))
+    )
+  );
 });
 
 self.addEventListener("activate", (e) => {

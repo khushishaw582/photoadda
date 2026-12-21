@@ -2,8 +2,8 @@ import { state } from "./state.js";
 import { getSession } from "./services/auth.js";
 import { joinGroup } from "./services/groups.js";
 import { safeDecode, getPendingJoin, setPendingJoin, clearPendingJoin } from "./utils/invite.js";
-import { feedPage } from "./pages/feed.js";
-import { uploadPage } from "./pages/upload.js";
+import { feedPage, setupFeed } from "./pages/feed.js";
+import { uploadPage, setupUpload } from "./pages/upload.js";
 import { groupPage, setupGroup } from "./pages/group.js";
 import { groupsPage, setupGroups } from "./pages/groups.js";
 import { profilePage, setupProfile } from "./pages/profile.js";
@@ -63,6 +63,8 @@ export async function render() {
   });
 
   if (isAuth) setupAuthForm(route);
+  if (activeRoute === "feed") setupFeed();
+  if (route === "upload") setupUpload();
   if (route === "profile") setupProfile();
   if (route === "groups") setupGroups();
   if (route === "group") setupGroup(param);
