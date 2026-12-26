@@ -64,7 +64,7 @@ Shared instructions for **all** AI coding assistants (Antigravity, Claude Free, 
 
 ## 6. Service Worker Cache Management (`sw.js`)
 
-Current cache: `const CACHE = "photoadda-v29";`
+Current cache: `const CACHE = "photoadda-v30";`
 
 1. Do **not** bump `CACHE` after every code edit or for **documentation-only** changes.
 2. Bump `CACHE` once when precached application files change and a new cache generation is required (e.g., after moving/adding/renaming files).

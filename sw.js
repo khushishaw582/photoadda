@@ -1,4 +1,4 @@
-const CACHE = "photoadda-v29";
+const CACHE = "photoadda-v30";
 const FILES = [
   "./",
   "./index.html",
@@ -52,10 +52,18 @@ self.addEventListener("activate", (e) => {
   );
 });
 
-// network first, skip browser HTTP cache; saved copy only if offline
+// network first for same-origin app assets; never intercept Supabase Auth, Storage, or Google OAuth
 self.addEventListener("fetch", (e) => {
   if (e.request.method !== "GET") return;
+  const url = new URL(e.request.url);
+  if (url.origin !== self.location.origin) return;
+  if (url.searchParams.has("code") || url.searchParams.has("error")) return;
+
   e.respondWith(
-    fetch(e.request, { cache: "no-store" }).catch(() => caches.match(e.request))
+    fetch(e.request, { cache: "no-store" }).catch(() =>
+      e.request.mode === "navigate"
+        ? caches.match("./index.html")
+        : caches.match(e.request)
+    )
   );
 });

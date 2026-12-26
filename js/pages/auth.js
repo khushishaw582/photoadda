@@ -1,3 +1,4 @@
+import { state } from "../state.js";
 import { signIn, signUp, signInWithGoogle, isGoogleAuthEnabled, resetPassword } from "../services/auth.js";
 import { getPendingJoin } from "../utils/invite.js";
 
@@ -242,7 +243,10 @@ export function setupAuthForm(route) {
     showAlert("");
   }
 
-  if (getPendingJoin()) {
+  if (state.authError) {
+    showAlert(state.authError);
+    state.authError = null;
+  } else if (getPendingJoin()) {
     showAlert("Sign in or create an account to join your group.", true);
   }
 

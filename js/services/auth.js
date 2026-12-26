@@ -101,9 +101,14 @@ export function updatePassword(password) {
   return db.auth.updateUser({ password });
 }
 
+function getAuthRedirectUrl() {
+  // Strip trailing index.html and omit hash fragments so OAuth ?code= / #access_token= never collide with #/ routes
+  const basePath = location.pathname.replace(/index\.html$/, "");
+  return `${location.origin}${basePath}`;
+}
+
 export function resetPassword(email) {
-  const redirectTo = `${location.origin}${location.pathname}#/login`;
-  return db.auth.resetPasswordForEmail(email, { redirectTo });
+  return db.auth.resetPasswordForEmail(email, { redirectTo: getAuthRedirectUrl() });
 }
 
 export async function isGoogleAuthEnabled() {
@@ -120,10 +125,11 @@ export async function isGoogleAuthEnabled() {
 }
 
 export function signInWithGoogle() {
-  const redirectTo = `${location.origin}${location.pathname}#/feed`;
   return db.auth.signInWithOAuth({
     provider: "google",
-    options: { redirectTo },
+    options: {
+      redirectTo: getAuthRedirectUrl(),
+    },
   });
 }
 

@@ -27,7 +27,7 @@ PhotoAdda is a static, zero-build, hash-routed Single Page Application (SPA) bui
 |                     group, profile)                   |
 |  - js/utils/       (dom, image, invite, nav-tooltip)  |
 |  - manifest.json   (standalone PWA metadata)          |
-|  - sw.js           (photoadda-v29, no-store net-1st)  |
+|  - sw.js           (photoadda-v30, no-store net-1st)  |
 +---------------------------+---------------------------+
                             |
             HTTPS (Supabase JS SDK v2 CDN)
@@ -61,15 +61,15 @@ PhotoAdda is a static, zero-build, hash-routed Single Page Application (SPA) bui
 |---|---|
 | `index.html` | Metadata (`manifest.json`, `theme-color`, icons, Google Fonts `Playfair Display` + `DM Sans`), synchronous theme preload script, static `<nav class="nav">` (official continuous-line PhotoAdda camera logo + tagline, inline SVG nav icons, `aria-label`, `<span class="nav-label">`, desktop Storage card `#nav-storage`), `<main id="view">`, CSS load order (`tokens.css` → `base.css` → `components.css`), CDN scripts (`@supabase/supabase-js@2`, `qrcode-generator@1.4.4`), `<script type="module" src="js/main.js">`, and `sw.js` registration (`{ updateViaCache: "none" }`). |
 | `manifest.json` | Standalone PWA identity (`PhotoAdda`), `start_url: "./index.html"`, `scope: "./"`, theme/bg colors, `192x192` & `512x512` PNG icons. |
-| `sw.js` | Precaches local static startup `FILES` into `photoadda-v29` on `install` (`skipWaiting`, fetching each file with `{ cache: "no-store" }`), deletes old caches and calls `clients.claim()` on `activate`, serves `GET` requests network-first (`{ cache: "no-store" }`) with precache fallback offline. |
+| `sw.js` | Precaches local static startup `FILES` into `photoadda-v30` on `install` (`skipWaiting`, fetching each file with `{ cache: "no-store" }`), deletes old caches and calls `clients.claim()` on `activate`, serves same-origin non-OAuth `GET` requests network-first (`{ cache: "no-store" }`) with offline precache fallback (never intercepts Supabase Auth/Storage or Google OAuth). |
 | `css/tokens.css` | Warm Cream & Espresso Editorial design tokens (`--font-display: Playfair Display`, `--font-body: DM Sans`, sunlit linen & dappled leaf-shadow SVG `--bg-artwork`, `--circle-bg`, `--input-bg`, `--glass-*`, `--surface`, `--sidebar-glass`, `--backdrop`, `--hero-*`, `--skeleton-*`) for light, system dark, and forced dark. |
 | `css/base.css` | Reset, global typography (`Playfair Display` headings/logo + `DM Sans` body/forms), `html`/`body` fixed inline-SVG leaf-shadow layers (`body::before`/`body::after`, `isolation: isolate`, `z-index: -1`, `pointer-events: none`), frosted `.nav` with active pill (`--glass-active-bg`, `z-index: 20`), `main`, `main.no-nav` full-bleed auth reset, nav icon rules, and `.nav-tip` tooltip. |
 | `css/components.css` | `.grid` & `.photo`, `.auth` forms, `.error`/`.ok`, `.card`, `.row`, `.group-item`/`.actions`, `.qr-box`, `.back`, `.group-link`, `label.btn`, `.grid img`, Home (`.home*`, `.recent-groups`, `.gallery-*`, `.masonry`, `.photo-tile`, `.photo-list`, `.skeleton`, `.empty-state`), Upload (`.upload-*`, `.dropzone`), Groups & modals (`.groups-*`, `.group-card*`, `.group-menu*`, `.modal-*`, `.qr-modal-*`), Group Details & lightbox (`.gd-*`, `.lightbox-*`), and Profile & avatar cropper (`.pf-*`, `.avatar-img`, `.crop-*`). |
 | `js/config.js` | Exports `SUPABASE_URL` and `SUPABASE_KEY` (publishable key). |
 | `js/state.js` | Holds shared mutable runtime state (`currentUser`, `myProfile` signed-avatar cache, one-time `flash`). |
-| `js/main.js` | Entry point: calls `initNavTooltip()`, listens for `PASSWORD_RECOVERY` auth event (routes to `#/profile`), registers `hashchange` → `render()`, invokes initial `render()`. |
+| `js/main.js` | Entry point: waits cleanly for OAuth callbacks (`?code=`, `#access_token=`, `?error=`) before initial `render()`, cleans URL via `history.replaceState`, subscribes to `onAuthStateChange` (`SIGNED_IN`, `SIGNED_OUT`, `PASSWORD_RECOVERY`), initializes nav tooltip, and binds `hashchange`. |
 | `js/router.js` | Calls `getSession()`, parses hash (`route`, `param`), handles `#/join/CODE` `pendingJoin` auto-join, enforces auth redirect guard, resolves `activeRoute`, renders page HTML, updates nav visibility & active link (`group` / `create-event` highlight `groups`), and calls page setup functions. |
-| `js/services/supabase.js` | Creates and exports the single `db` client from `window.supabase.createClient`. |
+| `js/services/supabase.js` | Creates and exports the single `db` client with explicit `auth: { flowType: "pkce", persistSession: true, autoRefreshToken: true, detectSessionInUrl: true }`. |
 | `js/services/auth.js` | Wraps `getSession`, `signIn`, `signUp`, `signOut` (clears `state.myProfile`), `resetPassword`, `isGoogleAuthEnabled`, `signInWithGoogle`, `onAuthStateChange`, `getProfileName`, `getProfile` (`name, avatar_path`), `updateProfileName`, `updateAvatarPath`, `uploadAvatar`, `removeAvatarFile`, `getAvatarSignedUrl`, `getAvatarSignedUrls` (private `avatars` bucket), `setMyProfileCache`, `getMyProfileCached`, and `updatePassword`. |
 | `js/services/groups.js` | Wraps `listMyGroups` (includes `created_by, created_at`), `getGroup` (`id, name, invite_code`), `listGroupMembersByGroupIds`, `listGroupMembers`, `getProfilesByIds` (`id, name, avatar_path`), `createGroup` RPC, `joinGroup` RPC, and `updateGroupDetails` (optional event metadata). |
 | `js/services/storage.js` | Wraps `listGroupPhotos`, `listRecentPhotos`, `listMyPhotos`, `countMyPhotos`, `createSignedUrls`, `uploadPhoto`, `insertPhotoRecord`, `removePhoto`, `deletePhotoRecord`, plus optional Favorites (`listFavoritePhotos`, `addFavorite`, `removeFavorite`) and Trash (`listTrashedPhotos`, `restorePhoto`, `softDeletePhoto`) helpers. |
@@ -124,7 +124,7 @@ Global tokens (`--font-display`, `--font-body`, `--bg-artwork`, `--bg-overlay`, 
 
 ### 1.4 Service Worker Cache Policy
 
-- Current version: `const CACHE = "photoadda-v29";` (bumped for Profile & Settings redesign and 360° photo editor with adjustments & filters).
+- Current version: `const CACHE = "photoadda-v30";` (bumped for Google OAuth PKCE callback fix, hash-free redirect URL, `SIGNED_IN`/`SIGNED_OUT` listener, and cross-origin `sw.js` bypass).
 - Precache `FILES` lists every local file loaded at startup (HTML, manifest, 3 CSS files, all 16 JS modules, 2 icons).
 - Network-first (`fetch(e.request, { cache: "no-store" })`), falling back to `caches.match(e.request)` when offline.
 - **No dynamic caching:** Private photos, signed URLs, and authenticated Supabase responses are never written to the cache.

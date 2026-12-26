@@ -40,7 +40,20 @@ export async function render() {
   const { data } = await getSession();
   state.currentUser = data.session ? data.session.user : null;
 
-  const parts = (location.hash.replace("#/", "") || "feed").split("/");
+  const rawHash = location.hash;
+  const search = new URLSearchParams(location.search);
+  // Never overwrite an active OAuth callback before main.js finishes session exchange
+  if (
+    search.has("code") ||
+    search.has("error") ||
+    search.has("error_description") ||
+    rawHash.includes("access_token=") ||
+    rawHash.includes("error=")
+  ) {
+    return;
+  }
+
+  const parts = (rawHash.replace("#/", "") || "feed").split("/");
   const route = parts[0];
   const param = parts[1];
   const isAuth = authRoutes.includes(route);

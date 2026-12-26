@@ -1,12 +1,20 @@
 # CURRENT_STATUS.md
 
-**Last updated:** 2026-12-26 | **Service Worker Cache:** `photoadda-v29`
+**Last updated:** 2026-12-26 | **Service Worker Cache:** `photoadda-v30`
 
 ## Summary
 
-PhotoAdda is a minimal **vanilla HTML + modular CSS + native ES Module JavaScript PWA** styled in **Warm Cream & Espresso Editorial** (`Playfair Display` + `DM Sans`) using the user's real logo images. **Profile & Settings (`#/profile`)** now features a clean Settings menu (desktop 2-column / mobile drill-down) covering **Profile**, **Account Settings** (with real Last Sign In & browser Device), **Preferences** (quick Dark/Light switch + System/Light/Dark cards), **About PhotoAdda**, **Logout?** confirmation modal, and an enhanced **360° Photo Editor** (rotate, Brightness/Contrast/Saturation, Zoom/pan, 6 real Filters, Reset). `sw.js` is bumped to `photoadda-v29`; static checks pass (`0` errors). *(Note: `README.md` intentionally not updated per user preference.)*
+PhotoAdda is a minimal **vanilla HTML + modular CSS + native ES Module JavaScript PWA** styled in **Warm Cream & Espresso Editorial** (`Playfair Display` + `DM Sans`). **Google OAuth** callback handling has been fixed for desktop, mobile browser, and installed PWA (`flowType: "pkce"`, hash-free `redirectTo`, race-free `waitForCallbackSession()` in `main.js`, `SIGNED_IN`/`SIGNED_OUT` listeners, visible `state.authError`, and cross-origin bypass in `sw.js` `photoadda-v30`). Static checks pass (`0` errors); real-device phone/PWA testing after deploying to Vercel is pending. *(Note: `README.md` intentionally not updated per user preference.)*
 
 ## Last Completed Work
+
+- **2026-12-26 (Google OAuth Audit & Root-Cause Fix):**
+  - Found 4 concrete bugs causing Google Sign-In to loop back to `#/login`: (1) `redirectTo` contained `#/feed` (colliding with implicit `#access_token=` hash tokens); (2) `router.js` immediately overwrote unparsed `#access_token=` / `?code=` / `?error=` URLs with `location.hash = "#/login"`; (3) `main.js` ignored `SIGNED_IN`/`SIGNED_OUT` events; (4) `sw.js` intercepted cross-origin Supabase Auth/OAuth requests and `?code=` navigations.
+  - Enabled explicit `flowType: "pkce"`, `persistSession`, `autoRefreshToken`, `detectSessionInUrl` in `js/services/supabase.js`.
+  - Added hash-free `getAuthRedirectUrl()` (strips trailing `index.html`) in `js/services/auth.js` for both `signInWithGoogle()` and `resetPassword()`.
+  - Added `waitForCallbackSession()`, `history.replaceState` cleanup, safe `state.authError` capture, and transition-safe `SIGNED_IN`/`SIGNED_OUT`/`PASSWORD_RECOVERY` handlers in `js/main.js`.
+  - Added OAuth-in-flight guard in `js/router.js`, one-time `state.authError` display in `js/pages/auth.js`, and cross-origin/callback bypass in `sw.js` (`photoadda-v30`).
+  - Updated `AGENTS.md`, `ARCHITECTURE.md`, `TASK_TRACKER.md`, `CURRENT_STATUS.md` (`README.md` untouched).
 
 - **2026-12-26 (Profile & Settings Redesign + 360° Photo Editor):**
   - Upgraded `js/utils/image.js` with `AVATAR_FILTERS`, `buildAvatarFilter()`, and enhanced `cropAvatar()` supporting `0°–360°` rotation, Brightness/Contrast/Saturation, Zoom/pan, and 6 real canvas Filters (`Normal`, `Warm`, `B&W`, `Sepia`, `Soft`, `Fade`).
@@ -163,6 +171,8 @@ PhotoAdda is a minimal **vanilla HTML + modular CSS + native ES Module JavaScrip
 4. Paste actual Supabase SQL schema, RPCs, Storage bucket config, and RLS policies into `supabase/schema.sql` for security review.
 
 ## Changelog
+
+- **2026-12-26:** Fixed Google OAuth redirect loop (`flowType: "pkce"`, hash-free `redirectTo`, `waitForCallbackSession()`, `SIGNED_IN`/`SIGNED_OUT` listeners, `state.authError`, `sw.js` cross-origin & callback bypass); bumped `sw.js` to `photoadda-v30`; updated `AGENTS.md`, `ARCHITECTURE.md`, `TASK_TRACKER.md`, `CURRENT_STATUS.md` (`README.md` skipped).
 
 - **2026-12-26:** Redesigned **Profile & Settings (`#/profile`)** with desktop 2-col / mobile drill-down navigation, **360° Photo Editor** (rotate, Brightness/Contrast/Saturation, Zoom/pan, 6 Filters, Reset), real **Last Sign In** & Device, quick **Dark/Light** switch, and **Logout?** confirmation modal; bumped `sw.js` to `photoadda-v29`; updated `AGENTS.md`, `ARCHITECTURE.md`, `TASK_TRACKER.md`, `CURRENT_STATUS.md` (`README.md` skipped).
 
