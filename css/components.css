@@ -3303,15 +3303,76 @@ label.btn:hover {
 }
 
 .dash-stat-icon {
-    width: 42px;
-    height: 42px;
-    border-radius: 12px;
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
     background: var(--selected);
     color: var(--primary);
     display: inline-flex;
     align-items: center;
     justify-content: center;
     flex-shrink: 0;
+}
+
+.dash-bell-wrap {
+    position: relative;
+    flex-shrink: 0;
+}
+
+.dash-bell-btn {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    border: 1px solid var(--border);
+    background: var(--glass-bg);
+    color: var(--primary);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    box-shadow: var(--shadow-sm);
+    transition: background 0.15s, border-color 0.15s;
+}
+
+.dash-bell-btn:hover {
+    background: var(--selected);
+    border-color: var(--primary);
+}
+
+.dash-bell-btn svg {
+    width: 20px;
+    height: 20px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.9;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+.dash-notif-popover {
+    position: absolute;
+    top: calc(100% + 10px);
+    right: 0;
+    width: 270px;
+    padding: 14px 16px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    box-shadow: var(--shadow-md);
+    z-index: 40;
+}
+
+.dash-notif-popover h4 {
+    font-family: var(--font-display);
+    font-size: 16px;
+    font-weight: 700;
+    color: var(--text);
+    margin-bottom: 4px;
+}
+
+.dash-notif-popover p {
+    font-size: 13px;
+    line-height: 1.45;
 }
 
 .dash-stat-icon svg {

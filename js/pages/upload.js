@@ -28,14 +28,14 @@ export function uploadPage() {
       <header class="home-header">
         <div class="home-search">
           ${iconSvg('<circle cx="11" cy="11" r="7" /><path d="m20 20-3.5-3.5" />')}
-          <input id="upload-search" type="search" placeholder="Search selected files or groups..." aria-label="Search selected files or groups" />
+          <input id="upload-search" type="search" placeholder="Search selected files or events..." aria-label="Search selected files or events" />
         </div>
         <a href="#/profile" class="home-avatar" id="upload-avatar" aria-label="Profile">?</a>
       </header>
 
       <div class="upload-heading">
         <h2>Upload Photos</h2>
-        <p>Add your memories and share them with your groups.</p>
+        <p>Add your memories and share them with your events.</p>
       </div>
 
       <div class="dropzone" id="dropzone" role="button" tabindex="0" aria-label="Drag and drop photos here or click to browse">
@@ -66,10 +66,10 @@ export function uploadPage() {
           <div class="upload-dest-select-wrap">
             ${iconSvg('<rect x="3" y="3" width="18" height="18" rx="2" /><circle cx="9" cy="9" r="2" /><path d="m21 15-3.1-3.1a2 2 0 0 0-2.8 0L6 21" />')}
             <select id="upload-group" disabled>
-              <option value="">Loading groups...</option>
+              <option value="">Loading events...</option>
             </select>
           </div>
-          <a href="#/groups" class="home-btn home-btn-secondary">Manage Groups</a>
+          <a href="#/groups" class="home-btn home-btn-secondary">Back to Events</a>
         </div>
         <p class="upload-dest-hint" id="upload-dest-hint">My Photos (Personal) is disabled until nullable group_id &amp; Storage RLS policies are confirmed in Supabase.</p>
       </section>
@@ -174,10 +174,10 @@ export async function setupUpload() {
 
     if (!groups.length) {
       groupSelect.disabled = true;
-      destHint.textContent = "You have no groups yet. Create or join a group first, then upload photos to it.";
+      destHint.textContent = "You have no events yet. Create or join an event first, then upload photos to it.";
       const opt = document.createElement("option");
       opt.value = "";
-      opt.textContent = "No groups yet — create one first";
+      opt.textContent = "No events yet — create one first";
       opt.selected = true;
       groupSelect.append(opt);
       updateSubmitState();
@@ -187,7 +187,7 @@ export async function setupUpload() {
     if (!filtered.length) {
       const opt = document.createElement("option");
       opt.value = "";
-      opt.textContent = "No matching groups";
+      opt.textContent = "No matching events";
       opt.selected = true;
       groupSelect.append(opt);
       groupSelect.disabled = false;
@@ -208,7 +208,7 @@ export async function setupUpload() {
       groupSelect.value = filtered[0].id;
     }
     groupSelect.disabled = isUploading;
-    destHint.textContent = "Photos upload to the selected private group bucket and are served with 1-hour signed URLs. My Photos (Personal) requires confirming nullable group_id & RLS in Supabase.";
+    destHint.textContent = "Photos upload to the selected private event bucket and are served with 1-hour signed URLs. My Photos (Personal) requires confirming nullable group_id & RLS in Supabase.";
     updateSubmitState();
   }
 

@@ -39,7 +39,7 @@ export function groupPage() {
     <div class="gd-page">
       <div class="gd-topbar">
         <nav class="gd-breadcrumb" aria-label="Breadcrumb">
-          <a href="#/groups">← Groups</a>
+          <a href="#/groups">← Events</a>
           <span class="gd-breadcrumb-sep" aria-hidden="true">/</span>
           <span class="gd-breadcrumb-cur" id="gd-crumb">Loading...</span>
         </nav>
@@ -76,7 +76,7 @@ export function groupPage() {
       </section>
 
       <div class="gd-tabs-bar">
-        <div class="gd-tabs" role="tablist" aria-label="Group sections" id="gd-tabs">
+        <div class="gd-tabs" role="tablist" aria-label="Event sections" id="gd-tabs">
           <button type="button" class="groups-tab active" data-tab="photos" role="tab" aria-selected="true">Photos</button>
           <button type="button" class="groups-tab" data-tab="members" role="tab" aria-selected="false">Members</button>
           <button type="button" class="groups-tab" data-tab="about" role="tab" aria-selected="false">About</button>
@@ -107,11 +107,11 @@ export function groupPage() {
     <div class="modal-backdrop" id="gd-lightbox" role="dialog" aria-modal="true" aria-label="Photo viewer" hidden>
       <div class="lightbox-card">
         <div class="lightbox-media">
-          <img id="lb-img" alt="Group photo preview" />
+          <img id="lb-img" alt="Event photo preview" />
         </div>
         <div class="lightbox-footer">
           <div class="lightbox-meta">
-            <strong id="lb-uploader">Group photo</strong>
+            <strong id="lb-uploader">Event photo</strong>
             <span id="lb-date"></span>
           </div>
           <div class="lightbox-actions">
@@ -243,7 +243,7 @@ export async function setupGroup(groupId) {
   function openInviteModal() {
     closeMenu();
     if (!group || !group.invite_code) {
-      say(msg, "Invite code unavailable for this group.");
+      say(msg, "Invite code unavailable for this event.");
       return;
     }
     if (typeof window.qrcode === "undefined") {
@@ -294,7 +294,7 @@ export async function setupGroup(groupId) {
     activePhoto = photo;
     lbImg.src = photo.url;
     const uploaderName = profileMap.get(photo.uploader_id) ||
-      (photo.uploader_id === state.currentUser.id ? "You" : "Group member");
+      (photo.uploader_id === state.currentUser.id ? "You" : "Event member");
     lbUploader.textContent = uploaderName;
     lbDate.textContent = formatDate(photo.taken_at || photo.created_at) || "";
     lbOpen.href = photo.url;
@@ -348,7 +348,7 @@ export async function setupGroup(groupId) {
       const settingsBtn = document.createElement("button");
       settingsBtn.type = "button";
       settingsBtn.setAttribute("role", "menuitem");
-      settingsBtn.textContent = "Group Settings";
+      settingsBtn.textContent = "Event Settings";
       settingsBtn.addEventListener("click", () => {
         closeMenu();
         setActiveTab("settings");
@@ -401,7 +401,7 @@ export async function setupGroup(groupId) {
       const h = document.createElement("h4");
       h.textContent = "No photos yet";
       const p = document.createElement("p");
-      p.textContent = "Add the first photo to start building this group's album.";
+      p.textContent = "Add the first photo to start building this event's album.";
       const cta = document.createElement("button");
       cta.type = "button";
       cta.className = "home-btn home-btn-primary";
@@ -472,7 +472,7 @@ export async function setupGroup(groupId) {
     if (!filtered.length) {
       const p = document.createElement("p");
       p.className = "muted";
-      p.textContent = "You haven't uploaded any photos to this group yet.";
+      p.textContent = "You haven't uploaded any photos to this event yet.";
       wrap.append(p);
       content.innerHTML = "";
       content.append(wrap);
@@ -489,7 +489,7 @@ export async function setupGroup(groupId) {
         img.className = "photo-list-thumb";
         img.src = p.url;
         img.loading = "lazy";
-        img.alt = "Group photo";
+        img.alt = "Event photo";
         img.style.cursor = "pointer";
         img.addEventListener("click", () => openLightbox(p));
 
@@ -498,7 +498,7 @@ export async function setupGroup(groupId) {
         const up = document.createElement("span");
         up.className = "photo-list-group";
         up.textContent = profileMap.get(p.uploader_id) ||
-          (p.uploader_id === state.currentUser.id ? "You" : "Group member");
+          (p.uploader_id === state.currentUser.id ? "You" : "Event member");
         const dt = document.createElement("span");
         dt.className = "photo-list-date";
         dt.textContent = formatDate(p.taken_at || p.created_at) || "";
@@ -524,7 +524,7 @@ export async function setupGroup(groupId) {
         const img = document.createElement("img");
         img.src = p.url;
         img.loading = "lazy";
-        img.alt = "Group photo";
+        img.alt = "Event photo";
         img.addEventListener("click", () => openLightbox(p));
 
         const overlay = document.createElement("div");
@@ -591,7 +591,7 @@ export async function setupGroup(groupId) {
       left.className = "gd-member-left";
       const av = document.createElement("div");
       av.className = "gd-member-avatar";
-      const displayName = m.name || (m.user_id === state.currentUser.id ? state.currentUser.email : "Group member");
+      const displayName = m.name || (m.user_id === state.currentUser.id ? state.currentUser.email : "Event member");
       renderAvatar(
         av,
         avatarUrlMap.get(m.user_id) || null,
@@ -630,7 +630,7 @@ export async function setupGroup(groupId) {
     const card = document.createElement("div");
     card.className = "gd-panel-card";
     const h = document.createElement("h3");
-    h.textContent = "About this group";
+    h.textContent = "About this event";
 
     const grid = document.createElement("div");
     grid.className = "gd-info-grid";
@@ -648,7 +648,7 @@ export async function setupGroup(groupId) {
       grid.append(it);
     };
 
-    addItem("Group Name", group.name);
+    addItem("Event Name", group.name);
     addItem("Privacy", "Private (members only)");
     addItem("Members", members.length ? (members.length === 1 ? "1 member" : `${members.length} members`) : "—");
     addItem("Photos", photos.length === 1 ? "1 photo" : `${photos.length} photos`);
@@ -682,11 +682,11 @@ export async function setupGroup(groupId) {
     const card = document.createElement("div");
     card.className = "gd-panel-card";
     const h = document.createElement("h3");
-    h.textContent = "Group Settings (Admin)";
+    h.textContent = "Event Settings (Admin)";
 
     const p = document.createElement("p");
     p.className = "muted";
-    p.textContent = "Photos remain private in Supabase Storage using 1-hour signed URLs scoped by group membership RLS.";
+    p.textContent = "Photos remain private in Supabase Storage using 1-hour signed URLs scoped by event membership RLS.";
 
     const row = document.createElement("div");
     row.className = "gd-code-row";
@@ -702,7 +702,7 @@ export async function setupGroup(groupId) {
 
     const note = document.createElement("p");
     note.className = "muted";
-    note.textContent = "Renaming/deleting groups and rotating invite codes are not enabled until the corresponding Supabase RPCs & RLS rules are documented in supabase/schema.sql.";
+    note.textContent = "Renaming/deleting events and rotating invite codes are not enabled until the corresponding Supabase RPCs & RLS rules are documented in supabase/schema.sql.";
 
     card.append(h, p, row, note);
     content.innerHTML = "";
@@ -731,9 +731,9 @@ export async function setupGroup(groupId) {
     }
 
     if (gRes.error || !gRes.data) {
-      title.textContent = "Group not found";
+      title.textContent = "Event not found";
       crumb.textContent = "Not found";
-      content.innerHTML = '<p class="muted">This group may not exist or you may not have access.</p>';
+      content.innerHTML = '<p class="muted">This event may not exist or you may not have access.</p>';
       return;
     }
 

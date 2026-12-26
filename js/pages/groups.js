@@ -1,5 +1,5 @@
 import { state } from "../state.js";
-import { listMyGroups, listGroupMembersByGroupIds, createGroup, joinGroup } from "../services/groups.js";
+import { listMyGroups, listGroupMembersByGroupIds, joinGroup } from "../services/groups.js";
 import { listRecentPhotos, createSignedUrls } from "../services/storage.js";
 import { say } from "../utils/dom.js";
 import { buildInviteLink } from "../utils/invite.js";
@@ -10,7 +10,7 @@ function iconSvg(paths) {
 
 function renderSkeletonCards() {
   return `
-    <div class="groups-grid" aria-busy="true" aria-label="Loading groups">
+    <div class="groups-grid" aria-busy="true" aria-label="Loading events">
       <div class="skeleton skeleton-group-card"></div>
       <div class="skeleton skeleton-group-card"></div>
       <div class="skeleton skeleton-group-card"></div>
@@ -22,13 +22,13 @@ export function groupsPage() {
     <div class="groups-page">
       <header class="groups-title-row">
         <div>
-          <h2>Groups</h2>
-          <p>Create, join and manage your photo groups.</p>
+          <h2>Events</h2>
+          <p>Create, join and manage your photo events.</p>
         </div>
         <div class="groups-header-actions">
           <button type="button" class="home-btn home-btn-primary" id="open-create-btn">
             ${iconSvg('<path d="M12 5v14M5 12h14" />')}
-            <span>Create Group</span>
+            <span>Create Event</span>
           </button>
           <button type="button" class="home-btn home-btn-secondary" id="open-join-btn">
             ${iconSvg('<path d="M3 7V5a2 2 0 0 1 2-2h2M17 3h2a2 2 0 0 1 2 2v2M21 17v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2" /><rect x="7" y="7" width="10" height="10" rx="1" />')}
@@ -39,11 +39,11 @@ export function groupsPage() {
 
       <div class="groups-search">
         ${iconSvg('<circle cx="11" cy="11" r="7" /><path d="m20 20-3.5-3.5" />')}
-        <input id="group-search" type="search" placeholder="Search your groups..." aria-label="Search your groups" />
+        <input id="group-search" type="search" placeholder="Search your events..." aria-label="Search your events" />
       </div>
 
-      <div class="groups-tabs" role="tablist" aria-label="Group categories">
-        <button type="button" class="groups-tab active" data-tab="mine" role="tab" aria-selected="true">My Groups</button>
+      <div class="groups-tabs" role="tablist" aria-label="Event categories">
+        <button type="button" class="groups-tab active" data-tab="mine" role="tab" aria-selected="true">My Events</button>
         <button type="button" class="groups-tab" data-tab="joined" role="tab" aria-selected="false">Joined</button>
       </div>
 
@@ -51,27 +51,7 @@ export function groupsPage() {
       <div id="group-list">${renderSkeletonCards()}</div>
     </div>
 
-    <!-- Create Group Modal -->
-    <div class="modal-backdrop" id="create-modal" role="dialog" aria-modal="true" aria-labelledby="create-modal-title" hidden>
-      <div class="modal-card">
-        <div class="modal-head">
-          <h3 id="create-modal-title">Create Group</h3>
-          <button type="button" class="modal-close" data-close="create-modal" aria-label="Close">×</button>
-        </div>
-        <form id="create-form">
-          <label>Group name
-            <input name="name" placeholder="e.g. Goa Trip" required maxlength="80" />
-          </label>
-          <p class="error" id="create-msg"></p>
-          <div class="modal-actions">
-            <button type="button" class="home-btn home-btn-secondary" data-close="create-modal">Cancel</button>
-            <button type="submit" class="home-btn home-btn-primary">Create</button>
-          </div>
-        </form>
-      </div>
-    </div>
-
-    <!-- Join Group Modal -->
+    <!-- Join Event Modal -->
     <div class="modal-backdrop" id="join-modal" role="dialog" aria-modal="true" aria-labelledby="join-modal-title" hidden>
       <div class="modal-card">
         <div class="modal-head">
@@ -108,10 +88,6 @@ export async function setupGroups() {
   const list = document.getElementById("group-list");
   const searchInput = document.getElementById("group-search");
   const storageText = document.getElementById("nav-storage-text");
-
-  const createModal = document.getElementById("create-modal");
-  const createForm = document.getElementById("create-form");
-  const createMsg = document.getElementById("create-msg");
 
   const joinModal = document.getElementById("join-modal");
   const joinForm = document.getElementById("join-form");
@@ -240,30 +216,31 @@ export async function setupGroups() {
 
     if (!rows.length) {
       renderEmpty(
-        "No groups yet",
-        "Create your first group or join a friend's group with an invite code.",
-        "Create Group",
-        () => openModal(createModal, createForm.elements.name)
+        "No events yet",
+        "Create your first event or join a friend's event with an invite code.",
+        "Create Event",
+        () => { location.hash = "#/create-event"; }
       );
       return;
     }
 
     if (!byTab.length) {
       renderEmpty(
-        activeTab === "mine" ? "No groups created by you" : "No joined groups yet",
+        activeTab === "mine" ? "No events created by you" : "No joined events yet",
         activeTab === "mine"
-          ? "Create a group to invite friends and share photos."
-          : "Use an invite code or scan a QR code to join a friend's group.",
-        activeTab === "mine" ? "Create Group" : "Join with Code",
-        () => activeTab === "mine"
-          ? openModal(createModal, createForm.elements.name)
-          : openModal(joinModal, joinForm.elements.code)
+          ? "Create an event to invite friends and share photos."
+          : "Use an invite code or scan a QR code to join a friend's event.",
+        activeTab === "mine" ? "Create Event" : "Join with Code",
+        () => {
+          if (activeTab === "mine") location.hash = "#/create-event";
+          else openModal(joinModal, joinForm.elements.code);
+        }
       );
       return;
     }
 
     if (!filtered.length) {
-      renderEmpty("No matching groups", "Try a different name or invite code.", "Clear search", () => {
+      renderEmpty("No matching events", "Try a different name or invite code.", "Clear search", () => {
         query = "";
         searchInput.value = "";
         renderCards();
@@ -331,7 +308,7 @@ export async function setupGroups() {
       const openLink = document.createElement("a");
       openLink.href = "#/group/" + g.id;
       openLink.setAttribute("role", "menuitem");
-      openLink.innerHTML = iconSvg('<path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6" /><path d="M15 3h6v6" /><path d="M10 14 21 3" />') + "<span>Open Group</span>";
+      openLink.innerHTML = iconSvg('<path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6" /><path d="M15 3h6v6" /><path d="M10 14 21 3" />') + "<span>Open Event</span>";
 
       const qrItem = document.createElement("button");
       qrItem.type = "button";
@@ -505,7 +482,7 @@ export async function setupGroups() {
     });
   });
 
-  [createModal, joinModal, qrModal].forEach((modal) => {
+  [joinModal, qrModal].forEach((modal) => {
     modal.addEventListener("click", (e) => {
       if (e.target === modal) closeModal(modal);
     });
@@ -515,7 +492,6 @@ export async function setupGroups() {
   const onKeyDown = (e) => {
     if (e.key === "Escape") {
       closeMenus();
-      closeModal(createModal);
       closeModal(joinModal);
       closeModal(qrModal);
     }
@@ -544,26 +520,6 @@ export async function setupGroups() {
     renderCards();
   });
 
-  createForm.addEventListener("submit", async (e) => {
-    e.preventDefault();
-    say(createMsg, "");
-    const btn = createForm.querySelector('button[type="submit"]');
-    const name = new FormData(createForm).get("name").trim();
-    if (!name) { say(createMsg, "Enter a group name."); return; }
-    btn.disabled = true;
-    btn.textContent = "Creating...";
-    const { error } = await createGroup(name);
-    btn.disabled = false;
-    btn.textContent = "Create";
-    if (error) { say(createMsg, error.message); return; }
-    createForm.reset();
-    closeModal(createModal);
-    activeTab = "mine";
-    syncTabs();
-    say(msg, "Group created.", true);
-    load();
-  });
-
   joinForm.addEventListener("submit", async (e) => {
     e.preventDefault();
     say(joinMsg, "");
@@ -578,7 +534,7 @@ export async function setupGroups() {
     if (error) { say(joinMsg, error.message); return; }
     joinForm.reset();
     closeModal(joinModal);
-    say(msg, "Joined group!", true);
+    say(msg, "Joined event!", true);
     load();
   });
 

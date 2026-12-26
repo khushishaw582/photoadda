@@ -4,7 +4,6 @@ import { joinGroup } from "./services/groups.js";
 import { safeDecode, getPendingJoin, setPendingJoin, clearPendingJoin } from "./utils/invite.js";
 import { feedPage, setupFeed } from "./pages/feed.js";
 import { myPhotosPage, setupMyPhotos } from "./pages/my-photos.js";
-import { sharedPage, setupShared } from "./pages/shared.js";
 import { findPage, setupFind } from "./pages/find.js";
 import { favoritesPage, setupFavorites } from "./pages/favorites.js";
 import { trashPage, setupTrash } from "./pages/trash.js";
@@ -19,7 +18,6 @@ import { loginPage, signupPage, setupAuthForm } from "./pages/auth.js";
 const pages = {
   feed: feedPage,
   "my-photos": myPhotosPage,
-  shared: sharedPage,
   find: findPage,
   favorites: favoritesPage,
   trash: trashPage,
@@ -70,7 +68,7 @@ export async function render() {
     const { error } = await joinGroup(pending);
     state.flash = error
       ? { text: error.message, ok: false }
-      : { text: "Joined group!", ok: true };
+      : { text: "Joined event!", ok: true };
     if (location.hash === "#/groups") render();
     else location.hash = "#/groups";
     return;
@@ -84,7 +82,9 @@ export async function render() {
   document.querySelector(".nav").classList.toggle("hidden", isAuth);
   view.classList.toggle("no-nav", isAuth);
 
-  const navRoute = (activeRoute === "group" || activeRoute === "create-event") ? "groups" : activeRoute;
+  let navRoute = activeRoute;
+  if (activeRoute === "group" || activeRoute === "create-event" || activeRoute === "upload") navRoute = "groups";
+  if (activeRoute === "favorites" || activeRoute === "trash") navRoute = "profile";
   document.querySelectorAll(".nav a").forEach((a) => {
     a.classList.toggle("active", a.dataset.route === navRoute);
   });
@@ -92,7 +92,6 @@ export async function render() {
   if (isAuth) setupAuthForm(route);
   if (activeRoute === "feed") setupFeed();
   if (activeRoute === "my-photos") setupMyPhotos();
-  if (activeRoute === "shared") setupShared();
   if (activeRoute === "find") setupFind();
   if (activeRoute === "favorites") setupFavorites();
   if (activeRoute === "trash") setupTrash();

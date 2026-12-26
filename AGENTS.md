@@ -31,7 +31,7 @@ Shared instructions for **all** AI coding assistants (Antigravity, Claude Free, 
   - `css/`: `tokens.css` → `base.css` → `components.css` (order matters!)
   - `js/`: `main.js`, `router.js`, `config.js`, `state.js`
   - `js/services/`: `supabase.js`, `auth.js`, `groups.js`, `storage.js`
-  - `js/pages/`: `auth.js`, `feed.js`, `my-photos.js`, `shared.js`, `find.js`, `favorites.js`, `trash.js`, `storage.js`, `upload.js`, `groups.js`, `create-event.js`, `group.js`, `profile.js`
+  - `js/pages/`: `auth.js`, `feed.js`, `my-photos.js`, `find.js`, `favorites.js`, `trash.js`, `storage.js`, `upload.js`, `groups.js`, `create-event.js`, `group.js`, `profile.js`
   - `js/utils/`: `dom.js`, `image.js`, `invite.js`, `nav-tooltip.js`
 - **Database schema:** `supabase/schema.sql` contains the verified live snapshot (tables, constraints, triggers, RPCs, buckets, RLS policies, and audit notes). Never invent unverified schema details or weaken RLS policies.
 - **No automated test suite.** Use `node --check <file>` for syntax checks (with ESM supported via `.js` / `--input-type=module` when needed).
@@ -64,7 +64,7 @@ Shared instructions for **all** AI coding assistants (Antigravity, Claude Free, 
 
 ## 6. Service Worker Cache Management (`sw.js`)
 
-Current cache: `const CACHE = "photoadda-v30";`
+Current cache: `const CACHE = "photoadda-v31";`
 
 1. Do **not** bump `CACHE` after every code edit or for **documentation-only** changes.
 2. Bump `CACHE` once when precached application files change and a new cache generation is required (e.g., after moving/adding/renaming files).

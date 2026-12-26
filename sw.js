@@ -1,4 +1,4 @@
-const CACHE = "photoadda-v30";
+const CACHE = "photoadda-v31";
 const FILES = [
   "./",
   "./index.html",
@@ -17,7 +17,6 @@ const FILES = [
   "./js/pages/auth.js",
   "./js/pages/feed.js",
   "./js/pages/my-photos.js",
-  "./js/pages/shared.js",
   "./js/pages/find.js",
   "./js/pages/favorites.js",
   "./js/pages/trash.js",

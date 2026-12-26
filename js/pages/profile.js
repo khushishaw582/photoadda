@@ -13,6 +13,8 @@ import {
 } from "../services/auth.js";
 import { listMyGroups } from "../services/groups.js";
 import { countMyPhotos } from "../services/storage.js";
+import { renderFavoritesInto } from "./favorites.js";
+import { renderTrashInto } from "./trash.js";
 import { say, renderAvatar } from "../utils/dom.js";
 import { cropAvatar, buildAvatarFilter, AVATAR_FILTERS } from "../utils/image.js";
 
@@ -74,8 +76,8 @@ export function profilePage() {
     <div class="ps-page" id="ps-page" data-mobile-view="menu">
       <header class="ps-topbar">
         <div>
-          <h2>Profile &amp; Settings</h2>
-          <p>Manage your profile, account and preferences.</p>
+          <h2>Profile</h2>
+          <p>Manage your personal information and photo library.</p>
         </div>
         <div class="home-avatar" id="pf-top-avatar" aria-hidden="true">?</div>
       </header>
@@ -85,6 +87,7 @@ export function profilePage() {
       <div class="ps-layout">
         <!-- LEFT COLUMN: Summary + Settings Menu + Logout -->
         <div class="ps-sidebar-col">
+          <h4 class="ps-group-label" style="margin-top:0">Personal Information</h4>
           <section class="ps-summary-card">
             <div class="ps-avatar-wrap" id="pf-avatar-wrap">
               <button type="button" class="pf-avatar-trigger ps-avatar-trigger" id="pf-avatar" aria-label="Profile photo options" aria-haspopup="menu">?</button>
@@ -127,32 +130,54 @@ export function profilePage() {
             </div>
           </section>
 
-          <nav class="ps-menu-card" aria-label="Settings menu" id="ps-menu">
-            <button type="button" class="ps-menu-row active" data-section="account">
-              <span class="ps-menu-icon">${iconSvg('<circle cx="12" cy="12" r="3" /><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z" />')}</span>
-              <span class="ps-menu-text">
-                <strong>Account Settings</strong>
-                <small>Account info, password &amp; sign-in activity</small>
-              </span>
-              <span class="ps-chevron">${iconSvg('<polyline points="9 18 15 12 9 6" />')}</span>
-            </button>
-            <button type="button" class="ps-menu-row" data-section="preferences">
-              <span class="ps-menu-icon">${iconSvg('<line x1="4" y1="21" x2="4" y2="14" /><line x1="4" y1="10" x2="4" y2="3" /><line x1="12" y1="21" x2="12" y2="12" /><line x1="12" y1="8" x2="12" y2="3" /><line x1="20" y1="21" x2="20" y2="16" /><line x1="20" y1="12" x2="20" y2="3" /><line x1="1" y1="14" x2="7" y2="14" /><line x1="9" y1="8" x2="15" y2="8" /><line x1="17" y1="16" x2="23" y2="16" />')}</span>
-              <span class="ps-menu-text">
-                <strong>Preferences</strong>
-                <small>Dark, Light &amp; System theme</small>
-              </span>
-              <span class="ps-chevron">${iconSvg('<polyline points="9 18 15 12 9 6" />')}</span>
-            </button>
-            <button type="button" class="ps-menu-row" data-section="about">
-              <span class="ps-menu-icon">${iconSvg('<circle cx="12" cy="12" r="10" /><line x1="12" y1="16" x2="12" y2="12" /><line x1="12" y1="8" x2="12.01" y2="8" />')}</span>
-              <span class="ps-menu-text">
-                <strong>About PhotoAdda</strong>
-                <small>Storage, privacy &amp; stats</small>
-              </span>
-              <span class="ps-chevron">${iconSvg('<polyline points="9 18 15 12 9 6" />')}</span>
-            </button>
-          </nav>
+          <div id="ps-menu">
+            <nav class="ps-menu-card" aria-label="Personal information">
+              <button type="button" class="ps-menu-row active" data-section="account">
+                <span class="ps-menu-icon">${iconSvg('<circle cx="12" cy="12" r="3" /><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z" />')}</span>
+                <span class="ps-menu-text">
+                  <strong>Account Settings</strong>
+                  <small>Account info, password &amp; sign-in activity</small>
+                </span>
+                <span class="ps-chevron">${iconSvg('<polyline points="9 18 15 12 9 6" />')}</span>
+              </button>
+              <button type="button" class="ps-menu-row" data-section="preferences">
+                <span class="ps-menu-icon">${iconSvg('<line x1="4" y1="21" x2="4" y2="14" /><line x1="4" y1="10" x2="4" y2="3" /><line x1="12" y1="21" x2="12" y2="12" /><line x1="12" y1="8" x2="12" y2="3" /><line x1="20" y1="21" x2="20" y2="16" /><line x1="20" y1="12" x2="20" y2="3" /><line x1="1" y1="14" x2="7" y2="14" /><line x1="9" y1="8" x2="15" y2="8" /><line x1="17" y1="16" x2="23" y2="16" />')}</span>
+                <span class="ps-menu-text">
+                  <strong>Preferences</strong>
+                  <small>Dark, Light &amp; System theme</small>
+                </span>
+                <span class="ps-chevron">${iconSvg('<polyline points="9 18 15 12 9 6" />')}</span>
+              </button>
+              <button type="button" class="ps-menu-row" data-section="about">
+                <span class="ps-menu-icon">${iconSvg('<circle cx="12" cy="12" r="10" /><line x1="12" y1="16" x2="12" y2="12" /><line x1="12" y1="8" x2="12.01" y2="8" />')}</span>
+                <span class="ps-menu-text">
+                  <strong>About PhotoAdda</strong>
+                  <small>Storage, privacy &amp; stats</small>
+                </span>
+                <span class="ps-chevron">${iconSvg('<polyline points="9 18 15 12 9 6" />')}</span>
+              </button>
+            </nav>
+
+            <h4 class="ps-group-label">My Photo Library</h4>
+            <nav class="ps-menu-card" aria-label="My Photo Library">
+              <button type="button" class="ps-menu-row" data-section="favorites">
+                <span class="ps-menu-icon">${iconSvg('<path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z" />')}</span>
+                <span class="ps-menu-text">
+                  <strong>Favorites</strong>
+                  <small>Saved photos to open, download or remove</small>
+                </span>
+                <span class="ps-chevron">${iconSvg('<polyline points="9 18 15 12 9 6" />')}</span>
+              </button>
+              <button type="button" class="ps-menu-row" data-section="trash">
+                <span class="ps-menu-icon">${iconSvg('<path d="M3 6h18" /><path d="M8 6V4h8v2" /><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6" />')}</span>
+                <span class="ps-menu-text">
+                  <strong>Trash</strong>
+                  <small>Restore or permanently delete photos</small>
+                </span>
+                <span class="ps-chevron">${iconSvg('<polyline points="9 18 15 12 9 6" />')}</span>
+              </button>
+            </nav>
+          </div>
 
           <button type="button" class="ps-logout-btn" id="open-logout-btn">
             ${iconSvg('<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" /><polyline points="16 17 21 12 16 7" /><line x1="21" y1="12" x2="9" y2="12" />')}
@@ -164,7 +189,7 @@ export function profilePage() {
         <div class="ps-detail-col" id="ps-detail-col">
           <button type="button" class="ps-mobile-back" id="ps-mobile-back">
             ${iconSvg('<line x1="19" y1="12" x2="5" y2="12" /><polyline points="12 19 5 12 12 5" />')}
-            <span>Back to Settings</span>
+            <span>Back to Profile</span>
           </button>
           <div id="ps-panel"></div>
         </div>
@@ -765,10 +790,32 @@ export async function setupProfile() {
     panelEl.append(card);
   }
 
+  function renderFavoritesPanel() {
+    panelEl.innerHTML = "";
+    panelEl.append(panelHeading("Favorites", "Photos you've saved to revisit, download, or remove."));
+    const card = document.createElement("div");
+    card.className = "pf-card";
+    card.style.padding = "16px";
+    panelEl.append(card);
+    renderFavoritesInto(card, msg);
+  }
+
+  function renderTrashPanel() {
+    panelEl.innerHTML = "";
+    panelEl.append(panelHeading("Trash", "Restore removed photos or delete them permanently."));
+    const card = document.createElement("div");
+    card.className = "pf-card";
+    card.style.padding = "16px";
+    panelEl.append(card);
+    renderTrashInto(card, msg);
+  }
+
   function renderPanel() {
     if (activeSection === "account") renderAccountPanel();
     else if (activeSection === "preferences") renderPreferencesPanel();
     else if (activeSection === "about") renderAboutPanel();
+    else if (activeSection === "favorites") renderFavoritesPanel();
+    else if (activeSection === "trash") renderTrashPanel();
   }
 
   function selectSection(section, drillMobile = false) {

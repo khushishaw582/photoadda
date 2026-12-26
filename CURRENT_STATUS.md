@@ -1,12 +1,20 @@
 # CURRENT_STATUS.md
 
-**Last updated:** 2026-12-26 | **Service Worker Cache:** `photoadda-v30`
+**Last updated:** 2026-12-26 | **Service Worker Cache:** `photoadda-v31`
 
 ## Summary
 
-PhotoAdda is a minimal **vanilla HTML + modular CSS + native ES Module JavaScript PWA** styled in **Warm Cream & Espresso Editorial** (`Playfair Display` + `DM Sans`). **Google OAuth** callback handling has been fixed for desktop, mobile browser, and installed PWA (`flowType: "pkce"`, hash-free `redirectTo`, race-free `waitForCallbackSession()` in `main.js`, `SIGNED_IN`/`SIGNED_OUT` listeners, visible `state.authError`, and cross-origin bypass in `sw.js` `photoadda-v30`). Static checks pass (`0` errors); real-device phone/PWA testing after deploying to Vercel is pending. *(Note: `README.md` intentionally not updated per user preference.)*
+PhotoAdda is a minimal **vanilla HTML + modular CSS + native ES Module JavaScript PWA** styled in **Warm Cream & Espresso Editorial** (`Playfair Display` + `DM Sans`). Navigation has been simplified to **4 primary items** (`Dashboard`, `Events`, `Find My Photos`, `Profile`), **Shared Albums** has been removed from the frontend (preserving backend `groups`/`group_members` data & invites), **Events** naming/routes are aligned (`Create Event` → `#/create-event`), **Dashboard** is focused, **Upload** is contextual only, and **Profile** hosts **My Photo Library** (**Favorites** with Open/Download/Remove + **Trash** with Restore/confirmed delete). `js/pages/find.js` and the visual design system were left untouched. Static checks pass (`0` errors, `photoadda-v31`); browser testing is pending. *(Note: `README.md` intentionally not updated per user preference.)*
 
 ## Last Completed Work
+
+- **2026-12-26 (Final Navigation Cleanup & UX Restructuring):**
+  - Simplified `<nav class="nav">` in `index.html` to **exact 4 items**: `Dashboard` (`#/feed`), `Events` (`#/groups`), `Find My Photos` (`#/find`), `Profile` (`#/profile`); removed `My Photos`, `Shared Albums`, `Favorites`, `Trash`, `Upload`, and desktop `Storage` card from the sidebar.
+  - Deleted `js/pages/shared.js`, removed its route/setup in `js/router.js`, removed `./js/pages/shared.js` from `sw.js` `FILES`, and removed `#dash-shared-section` from `js/pages/feed.js`. Backend `groups`/`group_members` tables, invites, membership, and RLS remain 100% intact.
+  - Fixed **Events** confusion in `js/pages/groups.js`, `js/pages/group.js`, `js/pages/upload.js`, and `js/router.js`: heading `Events`, `Create Event` button → `#/create-event`, `My Events` / `Joined` tabs, `"Search your events..."`, `Open Event`, `← Events` breadcrumb, `"Joined event!"` flash, and removed dead duplicate Create Group modal.
+  - Updated **Dashboard** ([js/pages/feed.js](file:///d:/photoAdda/js/pages/feed.js), [css/components.css](file:///d:/photoAdda/css/components.css)): personalized Welcome, `"Find photos, events or people..."` search bar (filters events and uploader names), notification bell button with empty-state popover (no fake unread dot/alerts), real avatar, 3 live stats cards (`Total Events`, `Total Photos`, `My Memories` with circular icons), `Create Event` CTA (`#/create-event`), `Recent Events` (+ dashed `Create Event` tile), and `Recently Uploaded Photos` strip (`5` + `+N` expandable masonry grid with heart toggles). Shared Albums, mobile quick-nav chips, Find banner, mobile Storage card, duplicate upload buttons, and sort/tabs toolbar remain removed.
+  - Exported reusable `renderFavoritesInto()` (`js/pages/favorites.js`, added **Download** link alongside Open & Remove) and `renderTrashInto()` (`js/pages/trash.js`, Restore + confirmed permanent delete) and embedded them under **Profile → My Photo Library** in `js/pages/profile.js` alongside **Personal Information** (heading `Profile`, no separate Settings section).
+  - Updated `js/router.js` active nav mapping (`group`/`create-event`/`upload` → `groups`; `favorites`/`trash` → `profile`). Preserved `js/pages/find.js`, `css/*`, auth services, and DB schema untouched. Bumped `sw.js` to `photoadda-v31`. Updated `AGENTS.md`, `ARCHITECTURE.md`, `TASK_TRACKER.md`, `CURRENT_STATUS.md` (`README.md` untouched).
 
 - **2026-12-26 (Google OAuth Audit & Root-Cause Fix):**
   - Found 4 concrete bugs causing Google Sign-In to loop back to `#/login`: (1) `redirectTo` contained `#/feed` (colliding with implicit `#access_token=` hash tokens); (2) `router.js` immediately overwrote unparsed `#access_token=` / `?code=` / `?error=` URLs with `location.hash = "#/login"`; (3) `main.js` ignored `SIGNED_IN`/`SIGNED_OUT` events; (4) `sw.js` intercepted cross-origin Supabase Auth/OAuth requests and `?code=` navigations.
@@ -171,6 +179,8 @@ PhotoAdda is a minimal **vanilla HTML + modular CSS + native ES Module JavaScrip
 4. Paste actual Supabase SQL schema, RPCs, Storage bucket config, and RLS policies into `supabase/schema.sql` for security review.
 
 ## Changelog
+
+- **2026-12-26:** Final navigation cleanup (`photoadda-v31`): 4-item sidebar (`Dashboard`, `Events`, `Find My Photos`, `Profile`), deleted `js/pages/shared.js`, fixed Events naming & removed duplicate Create Group modal, focused Dashboard, moved Favorites (with Download) & Trash into Profile **My Photo Library**, contextual Upload only; updated `AGENTS.md`, `ARCHITECTURE.md`, `TASK_TRACKER.md`, `CURRENT_STATUS.md` (`README.md` skipped).
 
 - **2026-12-26:** Fixed Google OAuth redirect loop (`flowType: "pkce"`, hash-free `redirectTo`, `waitForCallbackSession()`, `SIGNED_IN`/`SIGNED_OUT` listeners, `state.authError`, `sw.js` cross-origin & callback bypass); bumped `sw.js` to `photoadda-v30`; updated `AGENTS.md`, `ARCHITECTURE.md`, `TASK_TRACKER.md`, `CURRENT_STATUS.md` (`README.md` skipped).
 

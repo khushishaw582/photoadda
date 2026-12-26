@@ -47,23 +47,11 @@ export function trashPage() {
     </div>`;
 }
 
-export async function setupTrash() {
-  const user = state.currentUser;
-  const avatarEl = document.getElementById("tr-avatar");
-  const msg = document.getElementById("tr-msg");
-  const content = document.getElementById("tr-content");
-
-  const isAlive = () => document.body.contains(content);
-
-  renderAvatar(avatarEl, null, getInitials("", user.email), "Profile photo");
-  getMyProfileCached(user.id).then((prof) => {
-    if (!isAlive() || !prof) return;
-    renderAvatar(avatarEl, prof.avatarUrl, getInitials(prof.name, user.email), prof.name || "Profile photo");
-    avatarEl.title = prof.name || user.email;
-  }).catch(() => {});
+export async function renderTrashInto(container, msgEl) {
+  const isAlive = () => document.body.contains(container);
 
   function renderSetupCard() {
-    content.innerHTML = "";
+    container.innerHTML = "";
     const box = document.createElement("div");
     box.className = "empty-state";
     box.innerHTML = `
@@ -71,11 +59,11 @@ export async function setupTrash() {
       <h4>Trash isn't enabled in Supabase yet</h4>
       <p>Right now, removing a photo deletes it immediately. Run the Trash SQL setup (adds <code>photos.deleted_at</code> &amp; update RLS) in Supabase SQL Editor to enable soft delete and restore.</p>
       <a href="#/feed" class="home-btn home-btn-secondary">Back to Dashboard</a>`;
-    content.append(box);
+    container.append(box);
   }
 
   function renderList(items) {
-    content.innerHTML = "";
+    container.innerHTML = "";
     if (!items.length) {
       const box = document.createElement("div");
       box.className = "empty-state";
@@ -84,7 +72,7 @@ export async function setupTrash() {
         <h4>Trash is empty</h4>
         <p>Deleted photos will appear here for recovery before permanent removal.</p>
         <a href="#/feed" class="home-btn home-btn-secondary">Back to Dashboard</a>`;
-      content.append(box);
+      container.append(box);
       return;
     }
 
@@ -115,8 +103,8 @@ export async function setupTrash() {
       restoreBtn.textContent = "Restore";
       restoreBtn.addEventListener("click", async () => {
         const { error } = await restorePhoto(p.id);
-        if (error) { say(msg, error.message); return; }
-        say(msg, "Photo restored.", true);
+        if (error) { say(msgEl, error.message); return; }
+        say(msgEl, "Photo restored.", true);
         load();
       });
 
@@ -127,27 +115,28 @@ export async function setupTrash() {
       delBtn.addEventListener("click", async () => {
         if (!confirm("Permanently delete this photo? This cannot be undone.")) return;
         const { error } = await deletePhotoRecord(p.id);
-        if (error) { say(msg, error.message); return; }
+        if (error) { say(msgEl, error.message); return; }
         await removePhoto([p.file_path]);
-        say(msg, "Photo permanently deleted.", true);
+        say(msgEl, "Photo permanently deleted.", true);
         load();
       });
 
       row.append(img, info, restoreBtn, delBtn);
       wrap.append(row);
     });
-    content.append(wrap);
+    container.append(wrap);
   }
 
   async function load() {
+    container.innerHTML = '<p class="muted">Checking Trash...</p>';
     const { data, error } = await listTrashedPhotos();
     if (!isAlive()) return;
     if (error) {
       if (error.code === "42703" || /deleted_at/i.test(error.message || "")) {
         renderSetupCard();
       } else {
-        say(msg, error.message);
-        content.innerHTML = "";
+        say(msgEl, error.message);
+        container.innerHTML = "";
       }
       return;
     }
@@ -173,4 +162,22 @@ export async function setupTrash() {
   }
 
   load();
+}
+
+export async function setupTrash() {
+  const user = state.currentUser;
+  const avatarEl = document.getElementById("tr-avatar");
+  const msg = document.getElementById("tr-msg");
+  const content = document.getElementById("tr-content");
+
+  const isAlive = () => document.body.contains(content);
+
+  renderAvatar(avatarEl, null, getInitials("", user.email), "Profile photo");
+  getMyProfileCached(user.id).then((prof) => {
+    if (!isAlive() || !prof) return;
+    renderAvatar(avatarEl, prof.avatarUrl, getInitials(prof.name, user.email), prof.name || "Profile photo");
+    avatarEl.title = prof.name || user.email;
+  }).catch(() => {});
+
+  renderTrashInto(content, msg);
 }

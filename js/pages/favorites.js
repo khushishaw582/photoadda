@@ -34,23 +34,12 @@ export function favoritesPage() {
     </div>`;
 }
 
-export async function setupFavorites() {
+export async function renderFavoritesInto(container, msgEl) {
   const user = state.currentUser;
-  const avatarEl = document.getElementById("fav-avatar");
-  const msg = document.getElementById("fav-msg");
-  const content = document.getElementById("fav-content");
-
-  const isAlive = () => document.body.contains(content);
-
-  renderAvatar(avatarEl, null, getInitials("", user.email), "Profile photo");
-  getMyProfileCached(user.id).then((prof) => {
-    if (!isAlive() || !prof) return;
-    renderAvatar(avatarEl, prof.avatarUrl, getInitials(prof.name, user.email), prof.name || "Profile photo");
-    avatarEl.title = prof.name || user.email;
-  }).catch(() => {});
+  const isAlive = () => document.body.contains(container);
 
   function renderSetupCard() {
-    content.innerHTML = "";
+    container.innerHTML = "";
     const box = document.createElement("div");
     box.className = "empty-state";
     box.innerHTML = `
@@ -58,11 +47,11 @@ export async function setupFavorites() {
       <h4>Favorites isn't enabled in Supabase yet</h4>
       <p>Run the Favorites SQL setup in Supabase SQL Editor to save favorite photos privately per account. No fake local favorites are shown.</p>
       <a href="#/feed" class="home-btn home-btn-secondary">Back to Dashboard</a>`;
-    content.append(box);
+    container.append(box);
   }
 
   function renderList(items) {
-    content.innerHTML = "";
+    container.innerHTML = "";
     if (!items.length) {
       const box = document.createElement("div");
       box.className = "empty-state";
@@ -71,7 +60,7 @@ export async function setupFavorites() {
         <h4>No favorite photos yet</h4>
         <p>Tap the heart icon on any photo to save it here.</p>
         <a href="#/feed" class="home-btn home-btn-primary">Browse Photos</a>`;
-      content.append(box);
+      container.append(box);
       return;
     }
 
@@ -84,6 +73,7 @@ export async function setupFavorites() {
       link.href = p.url;
       link.target = "_blank";
       link.rel = "noopener";
+      link.setAttribute("aria-label", "Open favorite photo from " + p.groupName);
       const img = document.createElement("img");
       img.src = p.url;
       img.loading = "lazy";
@@ -97,34 +87,60 @@ export async function setupFavorites() {
       pill.href = "#/group/" + p.group_id;
       pill.textContent = p.groupName;
 
+      const actions = document.createElement("div");
+      actions.style.display = "inline-flex";
+      actions.style.gap = "6px";
+
+      const openBtn = document.createElement("a");
+      openBtn.className = "photo-open-btn";
+      openBtn.href = p.url;
+      openBtn.target = "_blank";
+      openBtn.rel = "noopener";
+      openBtn.title = "Open photo";
+      openBtn.setAttribute("aria-label", "Open photo");
+      openBtn.innerHTML = iconSvg('<path d="M15 3h6v6" /><path d="M10 14 21 3" /><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6" />');
+
+      const dlBtn = document.createElement("a");
+      dlBtn.className = "photo-open-btn";
+      dlBtn.href = p.url;
+      dlBtn.setAttribute("download", `${p.groupName || "photo"}-${p.id}.jpg`);
+      dlBtn.title = "Download photo";
+      dlBtn.setAttribute("aria-label", "Download photo");
+      dlBtn.innerHTML = iconSvg('<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" /><polyline points="7 10 12 15 17 10" /><line x1="12" y1="15" x2="12" y2="3" />');
+
       const rmBtn = document.createElement("button");
       rmBtn.type = "button";
       rmBtn.className = "photo-open-btn";
+      rmBtn.style.border = "none";
+      rmBtn.style.cursor = "pointer";
       rmBtn.title = "Remove from favorites";
       rmBtn.setAttribute("aria-label", "Remove from favorites");
       rmBtn.innerHTML = iconSvg('<line x1="18" y1="6" x2="6" y2="18" /><line x1="6" y1="6" x2="18" y2="18" />');
       rmBtn.addEventListener("click", async () => {
         const { error } = await removeFavorite(user.id, p.id);
-        if (error) { say(msg, error.message); return; }
+        if (error) { say(msgEl, error.message); return; }
+        say(msgEl, "Removed from Favorites.", true);
         load();
       });
 
-      overlay.append(pill, rmBtn);
+      actions.append(openBtn, dlBtn, rmBtn);
+      overlay.append(pill, actions);
       tile.append(link, overlay);
       wrap.append(tile);
     });
-    content.append(wrap);
+    container.append(wrap);
   }
 
   async function load() {
+    container.innerHTML = '<p class="muted">Loading favorites...</p>';
     const { data, error } = await listFavoritePhotos(user.id);
     if (!isAlive()) return;
     if (error) {
       if (error.code === "42P01" || /favorites/i.test(error.message || "")) {
         renderSetupCard();
       } else {
-        say(msg, error.message);
-        content.innerHTML = "";
+        say(msgEl, error.message);
+        container.innerHTML = "";
       }
       return;
     }
@@ -140,7 +156,7 @@ export async function setupFavorites() {
       3600
     );
     if (!isAlive()) return;
-    if (uErr) { say(msg, uErr.message); return; }
+    if (uErr) { say(msgEl, uErr.message); return; }
 
     const items = rows
       .map((p, i) => ({
@@ -154,4 +170,22 @@ export async function setupFavorites() {
   }
 
   load();
+}
+
+export async function setupFavorites() {
+  const user = state.currentUser;
+  const avatarEl = document.getElementById("fav-avatar");
+  const msg = document.getElementById("fav-msg");
+  const content = document.getElementById("fav-content");
+
+  const isAlive = () => document.body.contains(content);
+
+  renderAvatar(avatarEl, null, getInitials("", user.email), "Profile photo");
+  getMyProfileCached(user.id).then((prof) => {
+    if (!isAlive() || !prof) return;
+    renderAvatar(avatarEl, prof.avatarUrl, getInitials(prof.name, user.email), prof.name || "Profile photo");
+    avatarEl.title = prof.name || user.email;
+  }).catch(() => {});
+
+  renderFavoritesInto(content, msg);
 }
