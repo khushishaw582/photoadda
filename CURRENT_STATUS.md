@@ -1,6 +1,6 @@
 # CURRENT_STATUS.md
 
-**Last updated:** 2026-12-26 | **Service Worker Cache:** `photoadda-v31`
+**Last updated:** 2026-12-27 | **Service Worker Cache:** `photoadda-v32`
 
 ## Summary
 
@@ -179,6 +179,8 @@ PhotoAdda is a minimal **vanilla HTML + modular CSS + native ES Module JavaScrip
 4. Paste actual Supabase SQL schema, RPCs, Storage bucket config, and RLS policies into `supabase/schema.sql` for security review.
 
 ## Changelog
+
+- **2026-12-27:** Added admin-only **Delete Event** UI + live `public.delete_group(gid uuid)` RPC (`groups.js` `•••` menu, `group.js` `•••` menu & admin `Settings` Danger Zone, confirmation modals, `listAllGroupPhotoPaths()`, admin-owned Storage cleanup, synced `supabase/schema.sql`); fixed Dashboard `Good Night` greeting (`21:00–04:59` + 60s timer), Profile summary card long-name wrap overflow, and stray vertical scrollbar on `.gd-tabs`; bumped `sw.js` to `photoadda-v32`; browser testing pending.
 
 - **2026-12-26:** Final navigation cleanup (`photoadda-v31`): 4-item sidebar (`Dashboard`, `Events`, `Find My Photos`, `Profile`), deleted `js/pages/shared.js`, fixed Events naming & removed duplicate Create Group modal, focused Dashboard, moved Favorites (with Download) & Trash into Profile **My Photo Library**, contextual Upload only; updated `AGENTS.md`, `ARCHITECTURE.md`, `TASK_TRACKER.md`, `CURRENT_STATUS.md` (`README.md` skipped).
 

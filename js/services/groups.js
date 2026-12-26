@@ -44,3 +44,8 @@ export function joinGroup(code) {
 export function updateGroupDetails(groupId, details) {
   return db.from("groups").update(details).eq("id", groupId);
 }
+
+// Admin-only delete event RPC (requires public.delete_group(gid uuid) in Supabase)
+export function deleteGroup(groupId) {
+  return db.rpc("delete_group", { gid: groupId });
+}

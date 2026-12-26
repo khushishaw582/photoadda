@@ -1,6 +1,6 @@
 import { state } from "../state.js";
-import { listMyGroups, listGroupMembersByGroupIds, joinGroup } from "../services/groups.js";
-import { listRecentPhotos, createSignedUrls } from "../services/storage.js";
+import { listMyGroups, listGroupMembersByGroupIds, joinGroup, deleteGroup } from "../services/groups.js";
+import { listRecentPhotos, listAllGroupPhotoPaths, removePhoto, createSignedUrls } from "../services/storage.js";
 import { say } from "../utils/dom.js";
 import { buildInviteLink } from "../utils/invite.js";
 
@@ -80,6 +80,22 @@ export function groupsPage() {
         </div>
         <div class="qr-modal-body" id="qr-modal-body"></div>
       </div>
+    </div>
+
+    <!-- Delete Event Confirmation Modal -->
+    <div class="modal-backdrop" id="delete-modal" role="dialog" aria-modal="true" aria-labelledby="delete-modal-title" hidden>
+      <div class="modal-card">
+        <div class="modal-head">
+          <h3 id="delete-modal-title">Delete Event?</h3>
+          <button type="button" class="modal-close" data-close="delete-modal" aria-label="Close">×</button>
+        </div>
+        <p class="muted" id="delete-modal-text">This will permanently delete this event, remove all members, and delete its photo records. This cannot be undone.</p>
+        <p class="error" id="delete-msg"></p>
+        <div class="modal-actions">
+          <button type="button" class="home-btn home-btn-secondary" data-close="delete-modal">Cancel</button>
+          <button type="button" class="home-btn home-btn-danger" id="delete-confirm-btn">Delete Event</button>
+        </div>
+      </div>
     </div>`;
 }
 
@@ -96,6 +112,13 @@ export async function setupGroups() {
   const qrModal = document.getElementById("qr-modal");
   const qrTitle = document.getElementById("qr-modal-title");
   const qrBody = document.getElementById("qr-modal-body");
+
+  const deleteModal = document.getElementById("delete-modal");
+  const deleteText = document.getElementById("delete-modal-text");
+  const deleteMsg = document.getElementById("delete-msg");
+  const deleteConfirmBtn = document.getElementById("delete-confirm-btn");
+
+  let pendingDelete = null;   // group object awaiting confirmation
 
   let rows = [];              // group_members entries
   let photoStats = new Map(); // group_id -> { count, cover }
@@ -337,6 +360,23 @@ export async function setupGroups() {
 
       menu.append(openLink, qrItem, copyItem, uploadLink);
 
+      if (String(m.role || "").toLowerCase() === "admin") {
+        const delItem = document.createElement("button");
+        delItem.type = "button";
+        delItem.className = "danger";
+        delItem.setAttribute("role", "menuitem");
+        delItem.innerHTML = iconSvg('<path d="M3 6h18" /><path d="M8 6V4h8v2" /><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6" />') + "<span>Delete Event</span>";
+        delItem.addEventListener("click", () => {
+          pendingDelete = g;
+          say(deleteMsg, "");
+          deleteText.textContent = `Permanently delete "${g.name}"? All members and photo records in this event will be removed. This cannot be undone.`;
+          deleteConfirmBtn.disabled = false;
+          deleteConfirmBtn.textContent = "Delete Event";
+          openModal(deleteModal);
+        });
+        menu.append(delItem);
+      }
+
       moreBtn.addEventListener("click", (e) => {
         e.stopPropagation();
         const isSame = activeMenu && activeMenu.menu === menu;
@@ -482,7 +522,7 @@ export async function setupGroups() {
     });
   });
 
-  [joinModal, qrModal].forEach((modal) => {
+  [joinModal, qrModal, deleteModal].forEach((modal) => {
     modal.addEventListener("click", (e) => {
       if (e.target === modal) closeModal(modal);
     });
@@ -494,6 +534,7 @@ export async function setupGroups() {
       closeMenus();
       closeModal(joinModal);
       closeModal(qrModal);
+      closeModal(deleteModal);
     }
   };
   document.addEventListener("click", onDocClick);
@@ -535,6 +576,46 @@ export async function setupGroups() {
     joinForm.reset();
     closeModal(joinModal);
     say(msg, "Joined event!", true);
+    load();
+  });
+
+  deleteConfirmBtn.addEventListener("click", async () => {
+    if (!pendingDelete) return;
+    const target = pendingDelete;
+    say(deleteMsg, "");
+    deleteConfirmBtn.disabled = true;
+    deleteConfirmBtn.textContent = "Deleting...";
+
+    // Collect photo paths owned by current admin before cascade removes DB rows
+    let myPaths = [];
+    const pathRes = await listAllGroupPhotoPaths(target.id);
+    if (!pathRes.error && pathRes.data) {
+      myPaths = pathRes.data
+        .filter((p) => p.uploader_id === state.currentUser.id && p.file_path)
+        .map((p) => p.file_path);
+    }
+
+    const { error } = await deleteGroup(target.id);
+    if (error) {
+      deleteConfirmBtn.disabled = false;
+      deleteConfirmBtn.textContent = "Delete Event";
+      const missingRpc = error.code === "PGRST202" || /delete_group|could not find the function/i.test(error.message || "");
+      say(
+        deleteMsg,
+        missingRpc
+          ? "Delete Event isn't enabled in Supabase yet. Run the delete_group SQL function in Supabase SQL Editor first."
+          : (error.message || "Could not delete event.")
+      );
+      return;
+    }
+
+    if (myPaths.length) {
+      await removePhoto(myPaths);
+    }
+
+    pendingDelete = null;
+    closeModal(deleteModal);
+    say(msg, `Deleted "${target.name}".`, true);
     load();
   });
 

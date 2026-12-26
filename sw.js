@@ -1,4 +1,4 @@
-const CACHE = "photoadda-v31";
+const CACHE = "photoadda-v32";
 const FILES = [
   "./",
   "./index.html",

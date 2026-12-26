@@ -112,6 +112,29 @@ begin
   return gid;
 end $function$;
 
+-- Added 2026-12-27: admin-only event deletion (cascades group_members, photos, favorites)
+CREATE OR REPLACE FUNCTION public.delete_group(gid uuid)
+RETURNS void
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path TO 'public'
+AS $function$
+begin
+  if not exists (
+    select 1 from group_members
+    where group_id = gid
+      and user_id = auth.uid()
+      and lower(role) = 'admin'
+  ) then
+    raise exception 'Only an event admin can delete this event';
+  end if;
+
+  delete from groups where id = gid;
+end $function$;
+
+REVOKE ALL ON FUNCTION public.delete_group(uuid) FROM public;
+GRANT EXECUTE ON FUNCTION public.delete_group(uuid) TO authenticated;
+
 -- -----------------------------------------------------------------------------
 -- 4. TRIGGERS
 -- -----------------------------------------------------------------------------
@@ -268,9 +291,8 @@ CREATE POLICY "photos delete own"
 -- -----------------------------------------------------------------------------
 -- 8. AUDIT NOTES (observed gaps — NOT applied automatically)
 -- -----------------------------------------------------------------------------
--- 1. Admin photo deletion mismatch: UI (js/pages/group.js) shows "Remove" to
---    group admins, but RLS "photos delete own" on both public.photos and
---    storage.objects only allows the uploader/owner to delete.
+-- 1. (Resolved in UI) js/pages/group.js restricts photo "Remove" to the
+--    uploader (uploader_id = auth.uid()), matching "photos update own" RLS.
 -- 2. Duplicate UPDATE policy on public.profiles ("profiles update own" is
 --    redundant with "Users can update own profile").
 -- 3. avatars bucket has no file_size_limit or allowed_mime_types yet
@@ -285,5 +307,7 @@ CREATE POLICY "photos delete own"
 --    will affect future account deletion.
 -- 7. groups.invite_code uses substr(md5(random()::text), 1, 8) (non-CSPRNG,
 --    no expiry/rotation).
--- 8. No UPDATE/DELETE policies exist on groups or group_members yet (renaming,
---    leaving, deleting groups, and removing members require RPCs/policies).
+-- 8. delete_group(gid) RPC is live for admin-only event deletion (cascades DB
+--    rows; storage.objects cleanup removes admin-owned files only unless an
+--    admin delete policy/Edge Function is added). No UPDATE/DELETE policies
+--    exist yet for renaming/leaving events or removing members.

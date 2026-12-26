@@ -2070,6 +2070,14 @@ label.btn:hover {
     color: var(--primary);
 }
 
+.group-menu button.danger:hover {
+    color: var(--error);
+}
+
+.group-menu button.danger:hover svg {
+    color: var(--error);
+}
+
 .skeleton-group-card {
     aspect-ratio: 16 / 14;
     border-radius: 16px;
@@ -2414,6 +2422,18 @@ label.btn:hover {
     align-items: center;
     gap: 18px;
     overflow-x: auto;
+    overflow-y: hidden;
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+    margin-bottom: -1px;
+}
+
+.gd-tabs::-webkit-scrollbar {
+    display: none;
+}
+
+.gd-tabs .groups-tab {
+    margin-bottom: 0;
 }
 
 .gd-add-btn {
@@ -2727,18 +2747,21 @@ label.btn:hover {
 
 .pf-display-name {
     font-family: var(--font-display);
-    font-size: 22px;
+    font-size: clamp(18px, 2vw, 22px);
     font-weight: 700;
+    line-height: 1.22;
     color: var(--text);
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
+    white-space: normal;
+    overflow-wrap: anywhere;
+    word-break: break-word;
+    max-width: 100%;
 }
 
 .pf-email {
     font-size: 14px;
     color: var(--muted);
-    word-break: break-all;
+    max-width: 100%;
+    overflow-wrap: anywhere;
 }
 
 .pf-stats {
@@ -4951,6 +4974,7 @@ label.btn:hover {
     display: flex;
     flex-direction: column;
     gap: 14px;
+    min-width: 0;
 }
 
 .ps-summary-card {
@@ -4962,6 +4986,7 @@ label.btn:hover {
     display: flex;
     align-items: center;
     gap: 18px;
+    min-width: 0;
 }
 
 .ps-avatar-wrap {
@@ -4981,7 +5006,9 @@ label.btn:hover {
     flex-direction: column;
     align-items: flex-start;
     gap: 4px;
+    flex: 1;
     min-width: 0;
+    max-width: 100%;
 }
 
 .ps-edit-pill {

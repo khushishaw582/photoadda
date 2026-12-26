@@ -1,8 +1,9 @@
 import { state } from "../state.js";
 import { getMyProfileCached, getAvatarSignedUrls } from "../services/auth.js";
-import { getGroup, listGroupMembers, getProfilesByIds } from "../services/groups.js";
+import { getGroup, listGroupMembers, getProfilesByIds, deleteGroup } from "../services/groups.js";
 import {
   listGroupPhotos,
+  listAllGroupPhotoPaths,
   createSignedUrls,
   uploadPhoto,
   insertPhotoRecord,
@@ -123,6 +124,22 @@ export function groupPage() {
           </div>
         </div>
       </div>
+    </div>
+
+    <!-- Delete Event Confirmation Modal -->
+    <div class="modal-backdrop" id="gd-delete-modal" role="dialog" aria-modal="true" aria-labelledby="gd-delete-title" hidden>
+      <div class="modal-card">
+        <div class="modal-head">
+          <h3 id="gd-delete-title">Delete Event?</h3>
+          <button type="button" class="modal-close" data-close="gd-delete-modal" aria-label="Close">×</button>
+        </div>
+        <p class="muted" id="gd-delete-text">This will permanently delete this event, remove all members, and delete its photo records. This cannot be undone.</p>
+        <p class="error" id="gd-delete-msg"></p>
+        <div class="modal-actions">
+          <button type="button" class="home-btn home-btn-secondary" data-close="gd-delete-modal">Cancel</button>
+          <button type="button" class="home-btn home-btn-danger" id="gd-delete-confirm">Delete Event</button>
+        </div>
+      </div>
     </div>`;
 }
 
@@ -157,6 +174,11 @@ export async function setupGroup(groupId) {
   const lbDownload = document.getElementById("lb-download");
   const lbFav = document.getElementById("lb-fav");
   const lbDelete = document.getElementById("lb-delete");
+
+  const delModal = document.getElementById("gd-delete-modal");
+  const delText = document.getElementById("gd-delete-text");
+  const delMsg = document.getElementById("gd-delete-msg");
+  const delConfirm = document.getElementById("gd-delete-confirm");
 
   if (!groupId) { location.hash = "#/groups"; return; }
 
@@ -353,8 +375,24 @@ export async function setupGroup(groupId) {
         closeMenu();
         setActiveTab("settings");
       });
-      menuEl.append(settingsBtn);
+      const delBtn = document.createElement("button");
+      delBtn.type = "button";
+      delBtn.className = "danger";
+      delBtn.setAttribute("role", "menuitem");
+      delBtn.textContent = "Delete Event";
+      delBtn.addEventListener("click", openDeleteModal);
+      menuEl.append(settingsBtn, delBtn);
     }
+  }
+
+  function openDeleteModal() {
+    closeMenu();
+    if (!group || !isAdmin()) return;
+    say(delMsg, "");
+    delText.textContent = `Permanently delete "${group.name}"? All members and photo records in this event will be removed. This cannot be undone.`;
+    delConfirm.disabled = false;
+    delConfirm.textContent = "Delete Event";
+    delModal.hidden = false;
   }
 
   function ensureAdminTab() {
@@ -702,9 +740,26 @@ export async function setupGroup(groupId) {
 
     const note = document.createElement("p");
     note.className = "muted";
-    note.textContent = "Renaming/deleting events and rotating invite codes are not enabled until the corresponding Supabase RPCs & RLS rules are documented in supabase/schema.sql.";
+    note.textContent = "Renaming events and rotating invite codes are not enabled until the corresponding Supabase RPCs & RLS rules are added.";
 
-    card.append(h, p, row, note);
+    const dangerTitle = document.createElement("h4");
+    dangerTitle.className = "ps-group-label";
+    dangerTitle.style.marginLeft = "0";
+    dangerTitle.textContent = "Danger Zone";
+
+    const dangerRow = document.createElement("div");
+    dangerRow.className = "gd-code-row";
+    const dangerDesc = document.createElement("span");
+    dangerDesc.className = "muted";
+    dangerDesc.textContent = "Permanently delete this event and remove all members and photo records from it.";
+    const delBtn = document.createElement("button");
+    delBtn.type = "button";
+    delBtn.className = "home-btn home-btn-danger";
+    delBtn.textContent = "Delete Event";
+    delBtn.addEventListener("click", openDeleteModal);
+    dangerRow.append(dangerDesc, delBtn);
+
+    card.append(h, p, row, note, dangerTitle, dangerRow);
     content.innerHTML = "";
     content.append(card);
   }
@@ -845,6 +900,7 @@ export async function setupGroup(groupId) {
       closeMenu();
       closeModal(qrModal);
       closeModal(lightbox);
+      closeModal(delModal);
     }
   };
   document.addEventListener("click", onDocClick);
@@ -865,10 +921,48 @@ export async function setupGroup(groupId) {
     });
   });
 
-  [qrModal, lightbox].forEach((m) => {
+  [qrModal, lightbox, delModal].forEach((m) => {
     m.addEventListener("click", (e) => {
       if (e.target === m) closeModal(m);
     });
+  });
+
+  delConfirm.addEventListener("click", async () => {
+    if (!group || !isAdmin()) return;
+    say(delMsg, "");
+    delConfirm.disabled = true;
+    delConfirm.textContent = "Deleting...";
+
+    // Collect admin-owned storage paths before cascade removes DB rows
+    let myPaths = [];
+    const pathRes = await listAllGroupPhotoPaths(group.id);
+    if (!pathRes.error && pathRes.data) {
+      myPaths = pathRes.data
+        .filter((p) => p.uploader_id === state.currentUser.id && p.file_path)
+        .map((p) => p.file_path);
+    }
+
+    const { error } = await deleteGroup(group.id);
+    if (error) {
+      delConfirm.disabled = false;
+      delConfirm.textContent = "Delete Event";
+      const missingRpc = error.code === "PGRST202" || /delete_group|could not find the function/i.test(error.message || "");
+      say(
+        delMsg,
+        missingRpc
+          ? "Delete Event isn't enabled in Supabase yet. Run the delete_group SQL function in Supabase SQL Editor first."
+          : (error.message || "Could not delete event.")
+      );
+      return;
+    }
+
+    if (myPaths.length) {
+      await removePhoto(myPaths);
+    }
+
+    closeModal(delModal);
+    state.flash = { text: `Deleted "${group.name}".`, ok: true };
+    location.hash = "#/groups";
   });
 
   // Lightbox Favorite toggle

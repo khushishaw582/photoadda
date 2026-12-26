@@ -9,6 +9,14 @@ export function listGroupPhotos(groupId) {
     .order("created_at", { ascending: false });
 }
 
+// Includes soft-deleted rows for storage cleanup when an event is deleted
+export function listAllGroupPhotoPaths(groupId) {
+  return db
+    .from("photos")
+    .select("file_path, uploader_id")
+    .eq("group_id", groupId);
+}
+
 export function createSignedUrls(paths, expiresIn = 3600) {
   return db.storage.from("photos").createSignedUrls(paths, expiresIn);
 }
