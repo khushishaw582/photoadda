@@ -21,11 +21,11 @@ function getInitials(name, email) {
   return src.slice(0, 2).toUpperCase();
 }
 
-function getGreetingPrefix() {
-  const h = new Date().getHours();
-  if (h < 12) return "Good Morning";
-  if (h < 17) return "Good Afternoon";
-  return "Good Evening";
+function getGreetingPrefix(hour = new Date().getHours()) {
+  if (hour >= 5 && hour < 12) return "Good Morning";
+  if (hour >= 12 && hour < 17) return "Good Afternoon";
+  if (hour >= 17 && hour < 21) return "Good Evening";
+  return "Good Night";
 }
 
 function firstName(name, email) {
@@ -191,12 +191,20 @@ export async function setupFeed() {
 
   const isAlive = () => document.body.contains(recentPhotosEl);
 
+  let displayName = firstName("", user.email);
+  const updateGreeting = () => {
+    if (!isAlive()) return;
+    greetingEl.textContent = `${getGreetingPrefix()}, ${displayName}!`;
+  };
+
   // Personalized greeting + real avatar (cached)
-  greetingEl.textContent = `${getGreetingPrefix()}, ${firstName("", user.email)}!`;
+  updateGreeting();
+  const greetingTimer = setInterval(updateGreeting, 60 * 1000);
   renderAvatar(avatarEl, null, getInitials("", user.email), "Profile photo");
   getMyProfileCached(user.id).then((prof) => {
     if (!isAlive() || !prof) return;
-    greetingEl.textContent = `${getGreetingPrefix()}, ${firstName(prof.name, user.email)}!`;
+    displayName = firstName(prof.name, user.email);
+    updateGreeting();
     renderAvatar(
       avatarEl,
       prof.avatarUrl,
@@ -460,6 +468,7 @@ export async function setupFeed() {
   window.addEventListener(
     "hashchange",
     () => {
+      clearInterval(greetingTimer);
       document.removeEventListener("click", onDocClick);
       document.removeEventListener("keydown", onEsc);
     },
