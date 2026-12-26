@@ -14,7 +14,7 @@ import {
 import { listMyGroups } from "../services/groups.js";
 import { countMyPhotos } from "../services/storage.js";
 import { say, renderAvatar } from "../utils/dom.js";
-import { cropAvatar } from "../utils/image.js";
+import { cropAvatar, buildAvatarFilter, AVATAR_FILTERS } from "../utils/image.js";
 
 function iconSvg(paths) {
   return `<svg viewBox="0 0 24 24" aria-hidden="true">${paths}</svg>`;
@@ -40,119 +40,138 @@ function formatDateTime(iso) {
   });
 }
 
+function formatSigned(val) {
+  const n = Number(val || 0);
+  return n > 0 ? `+${n}` : String(n);
+}
+
+function detectDevice() {
+  const ua = navigator.userAgent || "";
+  let os = "Unknown OS";
+  if (/Windows/i.test(ua)) os = "Windows";
+  else if (/Android/i.test(ua)) os = "Android";
+  else if (/iPhone|iPad|iPod/i.test(ua)) os = "iOS";
+  else if (/Mac OS X|Macintosh/i.test(ua)) os = "macOS";
+  else if (/Linux/i.test(ua)) os = "Linux";
+
+  let browser = "Browser";
+  if (/Edg\//i.test(ua)) browser = "Edge";
+  else if (/Chrome\//i.test(ua) && !/Edg\//i.test(ua)) browser = "Chrome";
+  else if (/Firefox\//i.test(ua)) browser = "Firefox";
+  else if (/Safari\//i.test(ua) && !/Chrome\//i.test(ua)) browser = "Safari";
+
+  return `${os} · ${browser}`;
+}
+
 export function profilePage() {
+  const filterButtons = AVATAR_FILTERS.map((f) => `
+    <button type="button" class="ed-filter-btn${f.id === "normal" ? " active" : ""}" data-filter="${f.id}">
+      ${f.label}
+    </button>
+  `).join("");
+
   return `
-    <div class="pf-page">
-      <header class="pf-topbar">
+    <div class="ps-page" id="ps-page" data-mobile-view="menu">
+      <header class="ps-topbar">
         <div>
-          <h2>Profile</h2>
-          <p>Manage your account and preferences.</p>
+          <h2>Profile &amp; Settings</h2>
+          <p>Manage your profile, account and preferences.</p>
         </div>
         <div class="home-avatar" id="pf-top-avatar" aria-hidden="true">?</div>
       </header>
 
-      <p class="error" id="pf-msg" style="margin-top:-8px"></p>
+      <p class="error" id="pf-msg" style="margin-top:-6px"></p>
 
-      <div class="pf-layout">
-        <div class="pf-main">
-          <section class="pf-summary">
-            <div class="pf-summary-top">
-              <div class="pf-identity">
-                <div class="pf-avatar-wrap" id="pf-avatar-wrap">
-                  <button type="button" class="pf-avatar-trigger" id="pf-avatar" aria-label="Profile photo options" aria-haspopup="menu">?</button>
-                  <button type="button" class="pf-cam-badge" id="pf-cam-btn" aria-label="Change profile photo">
-                    ${iconSvg('<path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3Z" /><circle cx="12" cy="13" r="3" />')}
-                  </button>
-                  <div class="pf-avatar-menu" id="pf-avatar-menu" role="menu" hidden>
-                    <button type="button" id="av-view" role="menuitem" hidden>
-                      ${iconSvg('<path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z" /><circle cx="12" cy="12" r="3" />')}
-                      <span>View Photo</span>
-                    </button>
-                    <button type="button" id="av-camera" role="menuitem">
-                      ${iconSvg('<path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3Z" /><circle cx="12" cy="13" r="3" />')}
-                      <span>Take Photo</span>
-                    </button>
-                    <button type="button" id="av-upload" role="menuitem">
-                      ${iconSvg('<rect x="3" y="3" width="18" height="18" rx="2" /><circle cx="9" cy="9" r="2" /><path d="m21 15-3.1-3.1a2 2 0 0 0-2.8 0L6 21" />')}
-                      <span>Choose Photo</span>
-                    </button>
-                    <button type="button" class="danger" id="av-remove" role="menuitem" hidden>
-                      ${iconSvg('<path d="M3 6h18" /><path d="M8 6V4h8v2" /><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6" />')}
-                      <span>Remove Photo</span>
-                    </button>
-                  </div>
-                  <input type="file" id="av-input-gallery" accept="image/*" hidden />
-                  <input type="file" id="av-input-camera" accept="image/*" capture="user" hidden />
-                </div>
-                <div class="pf-identity-text">
-                  <span class="pf-display-name" id="p-name">Loading...</span>
-                  <span class="pf-email" id="p-email"></span>
-                </div>
+      <div class="ps-layout">
+        <!-- LEFT COLUMN: Summary + Settings Menu + Logout -->
+        <div class="ps-sidebar-col">
+          <section class="ps-summary-card">
+            <div class="ps-avatar-wrap" id="pf-avatar-wrap">
+              <button type="button" class="pf-avatar-trigger ps-avatar-trigger" id="pf-avatar" aria-label="Profile photo options" aria-haspopup="menu">?</button>
+              <button type="button" class="pf-cam-badge" id="pf-cam-btn" aria-label="Change profile photo">
+                ${iconSvg('<path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3Z" /><circle cx="12" cy="13" r="3" />')}
+              </button>
+              <div class="pf-avatar-menu" id="pf-avatar-menu" role="menu" hidden>
+                <button type="button" id="av-view" role="menuitem" hidden>
+                  ${iconSvg('<path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z" /><circle cx="12" cy="12" r="3" />')}
+                  <span>View Photo</span>
+                </button>
+                <button type="button" id="av-edit-current" role="menuitem" hidden>
+                  ${iconSvg('<path d="M12 20h9" /><path d="M16.5 3.5a2.12 2.12 0 1 1 3 3L7 19l-4 1 1-4Z" />')}
+                  <span>Edit Photo</span>
+                </button>
+                <button type="button" id="av-camera" role="menuitem">
+                  ${iconSvg('<path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3Z" /><circle cx="12" cy="13" r="3" />')}
+                  <span>Take Photo</span>
+                </button>
+                <button type="button" id="av-upload" role="menuitem">
+                  ${iconSvg('<rect x="3" y="3" width="18" height="18" rx="2" /><circle cx="9" cy="9" r="2" /><path d="m21 15-3.1-3.1a2 2 0 0 0-2.8 0L6 21" />')}
+                  <span>Choose Photo</span>
+                </button>
+                <button type="button" class="danger" id="av-remove" role="menuitem" hidden>
+                  ${iconSvg('<path d="M3 6h18" /><path d="M8 6V4h8v2" /><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6" />')}
+                  <span>Remove Photo</span>
+                </button>
               </div>
-              <button type="button" class="home-btn home-btn-secondary" id="pf-edit-btn">
+              <input type="file" id="av-input-gallery" accept="image/*" hidden />
+              <input type="file" id="av-input-camera" accept="image/*" capture="user" hidden />
+            </div>
+
+            <div class="ps-identity">
+              <span class="pf-display-name" id="p-name">Loading...</span>
+              <span class="pf-email" id="p-email"></span>
+              <button type="button" class="ps-edit-pill" id="pf-edit-btn">
                 ${iconSvg('<path d="M12 20h9" /><path d="M16.5 3.5a2.12 2.12 0 1 1 3 3L7 19l-4 1 1-4Z" />')}
                 <span>Edit Profile</span>
               </button>
             </div>
-
-            <div class="pf-stats">
-              <div class="pf-stat">
-                <div class="pf-stat-icon">
-                  ${iconSvg('<rect x="3" y="3" width="18" height="18" rx="2" /><circle cx="9" cy="9" r="2" /><path d="m21 15-3.1-3.1a2 2 0 0 0-2.8 0L6 21" />')}
-                </div>
-                <div>
-                  <div class="pf-stat-value" id="stat-photos">—</div>
-                  <div class="pf-stat-label">Your Uploads</div>
-                </div>
-              </div>
-              <div class="pf-stat">
-                <div class="pf-stat-icon">
-                  ${iconSvg('<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" /><circle cx="9" cy="7" r="4" /><path d="M22 21v-2a4 4 0 0 0-3-3.87" /><path d="M16 3.13a4 4 0 0 1 0 7.75" />')}
-                </div>
-                <div>
-                  <div class="pf-stat-value" id="stat-groups">—</div>
-                  <div class="pf-stat-label">Groups</div>
-                </div>
-              </div>
-              <div class="pf-stat">
-                <div class="pf-stat-icon">
-                  ${iconSvg('<path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z" />')}
-                </div>
-                <div>
-                  <div class="pf-stat-value" id="stat-storage">Private</div>
-                  <div class="pf-stat-label">Storage Bucket</div>
-                </div>
-              </div>
-            </div>
           </section>
 
-          <div class="pf-tabs" role="tablist" aria-label="Profile sections" id="pf-tabs">
-            <button type="button" class="groups-tab active" data-tab="account" role="tab" aria-selected="true">Account</button>
-            <button type="button" class="groups-tab" data-tab="storage" role="tab" aria-selected="false">Storage</button>
-            <button type="button" class="groups-tab" data-tab="preferences" role="tab" aria-selected="false">Preferences</button>
-            <button type="button" class="groups-tab" data-tab="security" role="tab" aria-selected="false">Security</button>
-          </div>
+          <nav class="ps-menu-card" aria-label="Settings menu" id="ps-menu">
+            <button type="button" class="ps-menu-row active" data-section="account">
+              <span class="ps-menu-icon">${iconSvg('<circle cx="12" cy="12" r="3" /><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z" />')}</span>
+              <span class="ps-menu-text">
+                <strong>Account Settings</strong>
+                <small>Account info, password &amp; sign-in activity</small>
+              </span>
+              <span class="ps-chevron">${iconSvg('<polyline points="9 18 15 12 9 6" />')}</span>
+            </button>
+            <button type="button" class="ps-menu-row" data-section="preferences">
+              <span class="ps-menu-icon">${iconSvg('<line x1="4" y1="21" x2="4" y2="14" /><line x1="4" y1="10" x2="4" y2="3" /><line x1="12" y1="21" x2="12" y2="12" /><line x1="12" y1="8" x2="12" y2="3" /><line x1="20" y1="21" x2="20" y2="16" /><line x1="20" y1="12" x2="20" y2="3" /><line x1="1" y1="14" x2="7" y2="14" /><line x1="9" y1="8" x2="15" y2="8" /><line x1="17" y1="16" x2="23" y2="16" />')}</span>
+              <span class="ps-menu-text">
+                <strong>Preferences</strong>
+                <small>Dark, Light &amp; System theme</small>
+              </span>
+              <span class="ps-chevron">${iconSvg('<polyline points="9 18 15 12 9 6" />')}</span>
+            </button>
+            <button type="button" class="ps-menu-row" data-section="about">
+              <span class="ps-menu-icon">${iconSvg('<circle cx="12" cy="12" r="10" /><line x1="12" y1="16" x2="12" y2="12" /><line x1="12" y1="8" x2="12.01" y2="8" />')}</span>
+              <span class="ps-menu-text">
+                <strong>About PhotoAdda</strong>
+                <small>Storage, privacy &amp; stats</small>
+              </span>
+              <span class="ps-chevron">${iconSvg('<polyline points="9 18 15 12 9 6" />')}</span>
+            </button>
+          </nav>
 
-          <div id="pf-tab-content"></div>
+          <button type="button" class="ps-logout-btn" id="open-logout-btn">
+            ${iconSvg('<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" /><polyline points="16 17 21 12 16 7" /><line x1="21" y1="12" x2="9" y2="12" />')}
+            <span>Logout</span>
+          </button>
         </div>
 
-        <aside class="pf-aside">
-          <div class="pf-actions-card">
-            <h3>Quick Actions</h3>
-            <button type="button" class="pf-action-btn" id="qa-password">
-              ${iconSvg('<rect x="3" y="11" width="18" height="11" rx="2" /><path d="M7 11V7a5 5 0 0 1 10 0v4" />')}
-              <span>Change Password</span>
-            </button>
-            <button type="button" class="pf-action-btn danger" id="logout">
-              ${iconSvg('<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" /><polyline points="16 17 21 12 16 7" /><line x1="21" y1="12" x2="9" y2="12" />')}
-              <span>Log Out</span>
-            </button>
-          </div>
-        </aside>
+        <!-- RIGHT COLUMN: Active Panel -->
+        <div class="ps-detail-col" id="ps-detail-col">
+          <button type="button" class="ps-mobile-back" id="ps-mobile-back">
+            ${iconSvg('<line x1="19" y1="12" x2="5" y2="12" /><polyline points="12 19 5 12 12 5" />')}
+            <span>Back to Settings</span>
+          </button>
+          <div id="ps-panel"></div>
+        </div>
       </div>
     </div>
 
-    <!-- Edit Profile Modal -->
+    <!-- Edit Profile Name Modal -->
     <div class="modal-backdrop" id="edit-profile-modal" role="dialog" aria-modal="true" aria-labelledby="edit-profile-title" hidden>
       <div class="modal-card">
         <div class="modal-head">
@@ -160,8 +179,8 @@ export function profilePage() {
           <button type="button" class="modal-close" data-close="edit-profile-modal" aria-label="Close">×</button>
         </div>
         <form id="edit-profile-form">
-          <label>Display name
-            <input name="name" id="edit-name-input" placeholder="Your name" required maxlength="80" />
+          <label>Full name
+            <input name="name" id="edit-name-input" placeholder="Your full name" required maxlength="80" />
           </label>
           <p class="error" id="edit-profile-msg"></p>
           <div class="modal-actions">
@@ -195,29 +214,114 @@ export function profilePage() {
       </div>
     </div>
 
-    <!-- Circular Avatar Crop Modal -->
+    <!-- Logout Confirmation Modal -->
+    <div class="modal-backdrop" id="logout-modal" role="dialog" aria-modal="true" aria-labelledby="logout-modal-title" hidden>
+      <div class="modal-card ps-logout-modal">
+        <button type="button" class="modal-close ps-logout-close" data-close="logout-modal" aria-label="Close">×</button>
+        <div class="ps-logout-icon">
+          ${iconSvg('<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" /><polyline points="16 17 21 12 16 7" /><line x1="21" y1="12" x2="9" y2="12" />')}
+        </div>
+        <h3 id="logout-modal-title">Logout?</h3>
+        <p class="muted">You will be signed out of your PhotoAdda account.</p>
+        <button type="button" class="auth-submit" id="logout-confirm-btn">Logout</button>
+        <button type="button" class="home-btn home-btn-secondary" data-close="logout-modal" style="width:100%;justify-content:center">Cancel</button>
+      </div>
+    </div>
+
+    <!-- Enhanced Profile Photo Editor (360° Rotate + Adjust + Crop + Filters) -->
     <div class="modal-backdrop" id="crop-modal" role="dialog" aria-modal="true" aria-labelledby="crop-modal-title" hidden>
-      <div class="modal-card">
+      <div class="modal-card ed-card">
         <div class="modal-head">
-          <h3 id="crop-modal-title">Adjust Profile Photo</h3>
+          <h3 id="crop-modal-title">Edit Profile Photo</h3>
           <button type="button" class="modal-close" data-close="crop-modal" aria-label="Close">×</button>
         </div>
-        <div class="crop-body">
-          <div class="crop-stage" id="crop-stage" aria-label="Drag to reposition photo">
+
+        <div class="ed-stage-wrap">
+          <div class="crop-stage ed-stage" id="crop-stage" aria-label="Drag to reposition photo">
             <img id="crop-img" alt="Crop preview" />
+            <div class="ed-grid" aria-hidden="true"></div>
             <div class="crop-mask"></div>
             <div class="crop-ring"></div>
           </div>
-          <div class="crop-zoom-row">
-            <span>Zoom</span>
-            <input type="range" id="crop-zoom" min="1" max="3" step="0.02" value="1" aria-label="Zoom" />
-          </div>
-          <p class="muted" style="font-size:12px">Drag to move · Use slider to zoom</p>
         </div>
+
+        <!-- 360° Rotation Controls -->
+        <div class="ed-rotate-bar">
+          <div class="ed-rotate-head">
+            <button type="button" class="ed-rot-btn" id="ed-rot-ccw" title="Rotate left 90°" aria-label="Rotate left 90 degrees">
+              ${iconSvg('<path d="M3 12a9 9 0 1 0 3-6.7L3 8" /><path d="M3 3v5h5" />')}
+            </button>
+            <span class="ed-deg-label"><strong id="ed-deg-val">0°</strong> · 360°</span>
+            <button type="button" class="ed-rot-btn" id="ed-rot-cw" title="Rotate right 90°" aria-label="Rotate right 90 degrees">
+              ${iconSvg('<path d="M21 12a9 9 0 1 1-3-6.7L21 8" /><path d="M21 3v5h-5" />')}
+            </button>
+          </div>
+          <input type="range" class="ed-range ed-rot-range" id="ed-rotate" min="0" max="360" step="1" value="0" aria-label="Rotate photo 0 to 360 degrees" />
+        </div>
+
+        <!-- Editor Mode Tabs -->
+        <div class="ed-tabs" role="tablist" aria-label="Photo edit tools">
+          <button type="button" class="ed-tab active" data-ed-tab="adjust" role="tab" aria-selected="true">
+            ${iconSvg('<circle cx="12" cy="12" r="4" /><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41" />')}
+            <span>Adjust</span>
+          </button>
+          <button type="button" class="ed-tab" data-ed-tab="crop" role="tab" aria-selected="false">
+            ${iconSvg('<path d="M6 2v14a2 2 0 0 0 2 2h14" /><path d="M18 22V8a2 2 0 0 0-2-2H2" />')}
+            <span>Crop</span>
+          </button>
+          <button type="button" class="ed-tab" data-ed-tab="filters" role="tab" aria-selected="false">
+            ${iconSvg('<circle cx="12" cy="9" r="5" /><circle cx="8.5" cy="15" r="5" /><circle cx="15.5" cy="15" r="5" />')}
+            <span>Filters</span>
+          </button>
+        </div>
+
+        <!-- Adjust Controls -->
+        <div class="ed-panel" data-ed-panel="adjust">
+          <div class="ed-slider-row">
+            <span class="ed-slider-label">
+              ${iconSvg('<circle cx="12" cy="12" r="4" /><path d="M12 2v2M12 20v2M2 12h2M20 12h2" />')}
+              Brightness
+            </span>
+            <input type="range" class="ed-range" id="ed-brightness" min="-50" max="50" step="1" value="0" aria-label="Brightness" />
+            <span class="ed-slider-val" id="ed-brightness-val">0</span>
+          </div>
+          <div class="ed-slider-row">
+            <span class="ed-slider-label">
+              ${iconSvg('<circle cx="12" cy="12" r="9" /><path d="M12 3a9 9 0 0 1 0 18Z" fill="currentColor" stroke="none" />')}
+              Contrast
+            </span>
+            <input type="range" class="ed-range" id="ed-contrast" min="-50" max="50" step="1" value="0" aria-label="Contrast" />
+            <span class="ed-slider-val" id="ed-contrast-val">0</span>
+          </div>
+          <div class="ed-slider-row">
+            <span class="ed-slider-label">
+              ${iconSvg('<path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z" />')}
+              Saturation
+            </span>
+            <input type="range" class="ed-range" id="ed-saturation" min="-50" max="50" step="1" value="0" aria-label="Saturation" />
+            <span class="ed-slider-val" id="ed-saturation-val">0</span>
+          </div>
+        </div>
+
+        <!-- Crop / Zoom Controls -->
+        <div class="ed-panel" data-ed-panel="crop" hidden>
+          <div class="ed-slider-row">
+            <span class="ed-slider-label">Zoom</span>
+            <input type="range" class="ed-range" id="crop-zoom" min="1" max="3" step="0.02" value="1" aria-label="Zoom" />
+            <span class="ed-slider-val" id="ed-zoom-val">1.0×</span>
+          </div>
+          <p class="muted" style="font-size:12px;text-align:center">Drag the image to position your face inside the circle.</p>
+        </div>
+
+        <!-- Filters Controls -->
+        <div class="ed-panel" data-ed-panel="filters" hidden>
+          <div class="ed-filters-grid">${filterButtons}</div>
+        </div>
+
         <p class="error" id="crop-msg"></p>
-        <div class="modal-actions">
-          <button type="button" class="home-btn home-btn-secondary" data-close="crop-modal">Cancel</button>
-          <button type="button" class="home-btn home-btn-primary" id="crop-save-btn">Save Photo</button>
+        <div class="ed-actions">
+          <button type="button" class="home-btn home-btn-secondary" id="ed-reset-btn">Reset</button>
+          <button type="button" class="auth-submit ed-save-btn" id="crop-save-btn">Save Changes</button>
         </div>
       </div>
     </div>
@@ -236,15 +340,15 @@ export function profilePage() {
 
 export async function setupProfile() {
   const user = state.currentUser;
+  const pageEl = document.getElementById("ps-page");
   const msg = document.getElementById("pf-msg");
   const nameEl = document.getElementById("p-name");
   const emailEl = document.getElementById("p-email");
   const avatarEl = document.getElementById("pf-avatar");
   const topAvatar = document.getElementById("pf-top-avatar");
-  const statPhotos = document.getElementById("stat-photos");
-  const statGroups = document.getElementById("stat-groups");
-  const tabContent = document.getElementById("pf-tab-content");
-  const tabsEl = document.getElementById("pf-tabs");
+  const panelEl = document.getElementById("ps-panel");
+  const menuEl = document.getElementById("ps-menu");
+  const mobileBackBtn = document.getElementById("ps-mobile-back");
   const storageText = document.getElementById("nav-storage-text");
 
   const editModal = document.getElementById("edit-profile-modal");
@@ -256,8 +360,11 @@ export async function setupProfile() {
   const pwForm = document.getElementById("password-form");
   const pwMsg = document.getElementById("password-msg");
 
+  const logoutModal = document.getElementById("logout-modal");
+
   const avatarMenu = document.getElementById("pf-avatar-menu");
   const avViewBtn = document.getElementById("av-view");
+  const avEditCurBtn = document.getElementById("av-edit-current");
   const avCameraBtn = document.getElementById("av-camera");
   const avUploadBtn = document.getElementById("av-upload");
   const avRemoveBtn = document.getElementById("av-remove");
@@ -268,6 +375,15 @@ export async function setupProfile() {
   const cropStage = document.getElementById("crop-stage");
   const cropImg = document.getElementById("crop-img");
   const cropZoom = document.getElementById("crop-zoom");
+  const edRotate = document.getElementById("ed-rotate");
+  const edDegVal = document.getElementById("ed-deg-val");
+  const edBrightness = document.getElementById("ed-brightness");
+  const edBrightnessVal = document.getElementById("ed-brightness-val");
+  const edContrast = document.getElementById("ed-contrast");
+  const edContrastVal = document.getElementById("ed-contrast-val");
+  const edSaturation = document.getElementById("ed-saturation");
+  const edSaturationVal = document.getElementById("ed-saturation-val");
+  const edZoomVal = document.getElementById("ed-zoom-val");
   const cropMsg = document.getElementById("crop-msg");
   const cropSaveBtn = document.getElementById("crop-save-btn");
 
@@ -280,14 +396,27 @@ export async function setupProfile() {
   let avatarSchemaReady = true;
   let photoCount = null;
   let groupCount = null;
-  let activeTab = "account";
+  let activeSection = "account";
 
-  // Cropper state
+  // Editor state
   const VIEWPORT = 260;
   let cropObjectUrl = null;
-  let cropState = { zoom: 1, offsetX: 0, offsetY: 0, dragging: false, startX: 0, startY: 0 };
+  const defaultEd = () => ({
+    zoom: 1,
+    rotation: 0,
+    offsetX: 0,
+    offsetY: 0,
+    brightness: 0,
+    contrast: 0,
+    saturation: 0,
+    filter: "normal",
+    dragging: false,
+    startX: 0,
+    startY: 0,
+  });
+  let ed = defaultEd();
 
-  const isAlive = () => document.body.contains(tabContent);
+  const isAlive = () => document.body.contains(panelEl);
 
   emailEl.textContent = user.email;
 
@@ -298,6 +427,7 @@ export async function setupProfile() {
     renderAvatar(topAvatar, avatarUrl, init, profileName || "Profile photo");
     topAvatar.title = profileName || user.email;
     avViewBtn.hidden = !avatarUrl;
+    avEditCurBtn.hidden = !avatarUrl;
     avRemoveBtn.hidden = !avatarPath;
   }
 
@@ -312,51 +442,90 @@ export async function setupProfile() {
     }
   }
 
-  function clampCropOffsets() {
+  function clampOffsets() {
     if (!cropImg.naturalWidth || !cropImg.naturalHeight) return;
     const baseScale = Math.max(VIEWPORT / cropImg.naturalWidth, VIEWPORT / cropImg.naturalHeight);
-    const scale = baseScale * cropState.zoom;
+    const scale = baseScale * ed.zoom;
     const drawW = cropImg.naturalWidth * scale;
     const drawH = cropImg.naturalHeight * scale;
-    const maxX = Math.max(0, (drawW - VIEWPORT) / 2);
-    const maxY = Math.max(0, (drawH - VIEWPORT) / 2);
-    cropState.offsetX = Math.max(-maxX, Math.min(maxX, cropState.offsetX));
-    cropState.offsetY = Math.max(-maxY, Math.min(maxY, cropState.offsetY));
+    // Allow slightly more drag freedom when rotated so corners stay reachable
+    const maxDim = Math.max(drawW, drawH);
+    const maxX = Math.max(60, (maxDim - VIEWPORT) / 2 + 40);
+    const maxY = Math.max(60, (maxDim - VIEWPORT) / 2 + 40);
+    ed.offsetX = Math.max(-maxX, Math.min(maxX, ed.offsetX));
+    ed.offsetY = Math.max(-maxY, Math.min(maxY, ed.offsetY));
   }
 
-  function applyCropTransform() {
+  function syncEditorControls() {
+    edRotate.value = String(ed.rotation);
+    edDegVal.textContent = `${ed.rotation}°`;
+    edBrightness.value = String(ed.brightness);
+    edBrightnessVal.textContent = formatSigned(ed.brightness);
+    edContrast.value = String(ed.contrast);
+    edContrastVal.textContent = formatSigned(ed.contrast);
+    edSaturation.value = String(ed.saturation);
+    edSaturationVal.textContent = formatSigned(ed.saturation);
+    cropZoom.value = String(ed.zoom);
+    edZoomVal.textContent = `${Number(ed.zoom).toFixed(1)}×`;
+    cropModal.querySelectorAll("[data-filter]").forEach((b) => {
+      b.classList.toggle("active", b.dataset.filter === ed.filter);
+    });
+  }
+
+  function applyEditorTransform() {
     if (!cropImg.naturalWidth || !cropImg.naturalHeight) return;
-    clampCropOffsets();
+    clampOffsets();
     const baseScale = Math.max(VIEWPORT / cropImg.naturalWidth, VIEWPORT / cropImg.naturalHeight);
-    const scale = baseScale * cropState.zoom;
+    const scale = baseScale * ed.zoom;
     cropImg.style.width = `${cropImg.naturalWidth * scale}px`;
     cropImg.style.height = `${cropImg.naturalHeight * scale}px`;
-    cropImg.style.transform = `translate(calc(-50% + ${cropState.offsetX}px), calc(-50% + ${cropState.offsetY}px))`;
+    cropImg.style.transform = `translate(calc(-50% + ${ed.offsetX}px), calc(-50% + ${ed.offsetY}px)) rotate(${ed.rotation}deg)`;
+    cropImg.style.filter = buildAvatarFilter(ed);
   }
 
-  function openCropper(file) {
+  function openEditorWithSrc(src, isObjectUrl = false) {
     closeAvatarMenu();
-    if (!file || !file.type || !file.type.startsWith("image/")) {
-      say(msg, "Please choose a valid image file.");
-      return;
-    }
-    clearCropUrl();
     say(cropMsg, "");
-    cropState = { zoom: 1, offsetX: 0, offsetY: 0, dragging: false, startX: 0, startY: 0 };
-    cropZoom.value = "1";
+    ed = defaultEd();
+    syncEditorControls();
     cropSaveBtn.disabled = false;
-    cropSaveBtn.textContent = "Save Photo";
+    cropSaveBtn.textContent = "Save Changes";
 
-    cropObjectUrl = URL.createObjectURL(file);
+    if (isObjectUrl) cropObjectUrl = src;
     cropImg.onload = () => {
-      applyCropTransform();
+      applyEditorTransform();
       cropModal.hidden = false;
     };
     cropImg.onerror = () => {
       clearCropUrl();
       say(msg, "Could not load that image format.");
     };
-    cropImg.src = cropObjectUrl;
+    cropImg.crossOrigin = isObjectUrl ? null : "anonymous";
+    cropImg.src = src;
+  }
+
+  function openEditorForFile(file) {
+    if (!file || !file.type || !file.type.startsWith("image/")) {
+      say(msg, "Please choose a valid image file.");
+      return;
+    }
+    clearCropUrl();
+    const url = URL.createObjectURL(file);
+    openEditorWithSrc(url, true);
+  }
+
+  async function openEditorForCurrent() {
+    if (!avatarUrl) return;
+    closeAvatarMenu();
+    try {
+      const res = await fetch(avatarUrl);
+      if (!res.ok) throw new Error("Fetch failed");
+      const blob = await res.blob();
+      clearCropUrl();
+      openEditorWithSrc(URL.createObjectURL(blob), true);
+    } catch {
+      say(msg, "Couldn't load current photo for editing. Choose a photo from your device instead.");
+    }
   }
 
   function applyTheme(value) {
@@ -391,7 +560,7 @@ export async function setupProfile() {
     openModal(pwModal, pwForm.elements.password);
   }
 
-  function makeRow(iconPaths, label, value, sub, actionBtn) {
+  function makeRow(iconPaths, label, value, sub, actionEl) {
     const row = document.createElement("div");
     row.className = "pf-row";
     const left = document.createElement("div");
@@ -416,13 +585,30 @@ export async function setupProfile() {
     }
     left.append(ic, meta);
     row.append(left);
-    if (actionBtn) row.append(actionBtn);
+    if (actionEl) row.append(actionEl);
     return row;
   }
 
-  function renderAccountTab() {
-    const card = document.createElement("div");
-    card.className = "pf-card";
+  function panelHeading(title, sub) {
+    const head = document.createElement("div");
+    head.className = "ps-panel-head";
+    const h = document.createElement("h3");
+    h.textContent = title;
+    const p = document.createElement("p");
+    p.textContent = sub;
+    head.append(h, p);
+    return head;
+  }
+
+  function renderAccountPanel() {
+    panelEl.innerHTML = "";
+    panelEl.append(panelHeading("Account Settings", "Manage your account, security and sign-in activity."));
+
+    const infoTitle = document.createElement("h4");
+    infoTitle.className = "ps-group-label";
+    infoTitle.textContent = "Account Information";
+    const infoCard = document.createElement("div");
+    infoCard.className = "pf-card";
 
     const editBtn = document.createElement("button");
     editBtn.type = "button";
@@ -430,20 +616,10 @@ export async function setupProfile() {
     editBtn.textContent = "Edit";
     editBtn.addEventListener("click", openEditProfile);
 
-    const picBtn = document.createElement("button");
-    picBtn.type = "button";
-    picBtn.className = "home-btn home-btn-secondary";
-    picBtn.textContent = avatarUrl ? "Change" : "Upload";
-    picBtn.addEventListener("click", (e) => {
-      e.stopPropagation();
-      avatarMenu.hidden = !avatarMenu.hidden;
-      window.scrollTo({ top: 0, behavior: "smooth" });
-    });
-
-    card.append(
+    infoCard.append(
       makeRow(
         '<path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2" /><circle cx="12" cy="7" r="4" />',
-        "Name",
+        "Full Name",
         profileName || "No name set",
         null,
         editBtn
@@ -452,67 +628,73 @@ export async function setupProfile() {
         '<rect x="2" y="4" width="20" height="16" rx="2" /><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7" />',
         "Email",
         user.email,
-        "Managed by Supabase Auth",
+        user.email_confirmed_at ? `Verified · ${formatDateTime(user.email_confirmed_at)}` : "Unverified email",
         null
-      ),
-      makeRow(
-        '<circle cx="12" cy="12" r="10" /><circle cx="12" cy="10" r="3" /><path d="M7 20.66V19a2 2 0 0 1 2-2h6a2 2 0 0 1 2 2v1.66" />',
-        "Profile Picture",
-        avatarUrl ? "Custom photo" : `Initials (${getInitials(profileName, user.email)})`,
-        avatarSchemaReady
-          ? "Saved privately in your avatars bucket (512×512 JPEG)."
-          : "Run the avatars SQL setup in Supabase to save profile photos.",
-        picBtn
       )
     );
 
-    tabContent.innerHTML = "";
-    tabContent.append(card);
-  }
+    const secTitle = document.createElement("h4");
+    secTitle.className = "ps-group-label";
+    secTitle.textContent = "Security";
+    const secCard = document.createElement("div");
+    secCard.className = "pf-card";
 
-  function renderStorageTab() {
-    const card = document.createElement("div");
-    card.className = "pf-card";
+    const pwBtn = document.createElement("button");
+    pwBtn.type = "button";
+    pwBtn.className = "home-btn home-btn-secondary";
+    pwBtn.textContent = "Change";
+    pwBtn.addEventListener("click", openPasswordModal);
 
-    card.append(
+    secCard.append(
       makeRow(
-        '<rect x="3" y="3" width="18" height="18" rx="2" /><circle cx="9" cy="9" r="2" /><path d="m21 15-3.1-3.1a2 2 0 0 0-2.8 0L6 21" />',
-        "Photos Uploaded by You",
-        photoCount === null ? "Unavailable" : (photoCount === 1 ? "1 photo" : `${photoCount} photos`),
-        "Auto-compressed in browser (max 1600px JPEG, 80% quality) before upload.",
-        null
-      ),
+        '<rect x="3" y="11" width="18" height="11" rx="2" /><path d="M7 11V7a5 5 0 0 1 10 0v4" />',
+        "Change Password",
+        "Email & password authentication",
+        "Updates your Supabase Auth password.",
+        pwBtn
+      )
+    );
+
+    const actTitle = document.createElement("h4");
+    actTitle.className = "ps-group-label";
+    actTitle.textContent = "Sign-in Activity";
+    const actCard = document.createElement("div");
+    actCard.className = "pf-card";
+
+    actCard.append(
       makeRow(
-        '<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" /><circle cx="9" cy="7" r="4" /><path d="M22 21v-2a4 4 0 0 0-3-3.87" /><path d="M16 3.13a4 4 0 0 1 0 7.75" />',
-        "Groups",
-        groupCount === null ? "Unavailable" : (groupCount === 1 ? "1 group" : `${groupCount} groups`),
+        '<circle cx="12" cy="12" r="10" /><polyline points="12 6 12 12 16 14" />',
+        "Last Sign In",
+        formatDateTime(user.last_sign_in_at),
         null,
         null
       ),
       makeRow(
-        '<path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z" />',
-        "Storage Quota & Byte Usage",
-        "Private Supabase Storage bucket",
-        "Exact byte usage and quota limits are not exposed to the client by the current backend setup.",
+        '<rect x="2" y="3" width="20" height="14" rx="2" /><path d="M8 21h8M12 17v4" />',
+        "Device",
+        detectDevice(),
+        "Detected from your current browser.",
         null
       )
     );
 
-    tabContent.innerHTML = "";
-    tabContent.append(card);
+    panelEl.append(infoTitle, infoCard, secTitle, secCard, actTitle, actCard);
   }
 
-  function renderPreferencesTab() {
+  function renderPreferencesPanel() {
+    panelEl.innerHTML = "";
+    panelEl.append(panelHeading("Preferences", "Customize how PhotoAdda looks on your device."));
+
     const card = document.createElement("div");
     card.className = "pf-card";
 
     const current = localStorage.getItem("theme") || "";
-    const row = document.createElement("div");
-    row.style.padding = "12px 0 4px";
-    const label = document.createElement("span");
-    label.className = "pf-row-label";
-    label.textContent = "Appearance (Lavender Dream)";
-    row.append(label);
+
+    const gridWrap = document.createElement("div");
+    gridWrap.style.padding = "12px 0 8px";
+    const lbl = document.createElement("span");
+    lbl.className = "pf-row-label";
+    lbl.textContent = "Appearance Mode";
 
     const grid = document.createElement("div");
     grid.className = "pf-theme-grid";
@@ -533,80 +715,89 @@ export async function setupProfile() {
       btn.append(txt);
       btn.addEventListener("click", () => {
         applyTheme(opt.value);
-        renderPreferencesTab();
+        renderPreferencesPanel();
       });
       grid.append(btn);
     });
 
-    card.append(row, grid);
-    tabContent.innerHTML = "";
-    tabContent.append(card);
+    gridWrap.append(lbl, grid);
+    card.append(gridWrap);
+    panelEl.append(card);
   }
 
-  function renderSecurityTab() {
+  function renderAboutPanel() {
+    panelEl.innerHTML = "";
+    panelEl.append(panelHeading("About PhotoAdda", "Storage, privacy and your current usage snapshot."));
+
     const card = document.createElement("div");
     card.className = "pf-card";
 
-    const pwBtn = document.createElement("button");
-    pwBtn.type = "button";
-    pwBtn.className = "home-btn home-btn-secondary";
-    pwBtn.textContent = "Change";
-    pwBtn.addEventListener("click", openPasswordModal);
-
     card.append(
       makeRow(
-        '<rect x="3" y="11" width="18" height="11" rx="2" /><path d="M7 11V7a5 5 0 0 1 10 0v4" />',
-        "Password",
-        "Email & password authentication",
-        "Updates your Supabase Auth password.",
-        pwBtn
-      ),
-      makeRow(
-        '<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10Z" />',
-        "Email Verification",
-        user.email_confirmed_at ? "Verified" : "Unverified",
-        user.email_confirmed_at ? `Confirmed ${formatDateTime(user.email_confirmed_at)}` : "Check your email inbox to confirm.",
+        '<circle cx="12" cy="12" r="10" /><line x1="12" y1="16" x2="12" y2="12" /><line x1="12" y1="8" x2="12.01" y2="8" />',
+        "Application",
+        "PhotoAdda · Every Moment. One Place.",
+        "Your private space to keep photos safe. No one can see your uploads unless you share them.",
         null
       ),
       makeRow(
-        '<circle cx="12" cy="12" r="10" /><polyline points="12 6 12 12 16 14" />',
-        "Last Sign In",
-        formatDateTime(user.last_sign_in_at),
+        '<rect x="3" y="3" width="18" height="18" rx="2" /><circle cx="9" cy="9" r="2" /><path d="m21 15-3.1-3.1a2 2 0 0 0-2.8 0L6 21" />',
+        "Your Uploads",
+        photoCount === null ? "Unavailable" : (photoCount === 1 ? "1 photo" : `${photoCount} photos`),
+        "Photos are compressed in browser.",
+        null
+      ),
+      makeRow(
+        '<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" /><circle cx="9" cy="7" r="4" /><path d="M22 21v-2a4 4 0 0 0-3-3.87" /><path d="M16 3.13a4 4 0 0 1 0 7.75" />',
+        "Events & Groups",
+        groupCount === null ? "Unavailable" : (groupCount === 1 ? "1 event" : `${groupCount} events`),
         null,
+        null
+      ),
+      makeRow(
+        '<rect x="3" y="11" width="18" height="11" rx="2" /><path d="M7 11V7a5 5 0 0 1 10 0v4" />',
+        "Privacy",
         null
       )
     );
 
-    tabContent.innerHTML = "";
-    tabContent.append(card);
+    panelEl.append(card);
   }
 
-  function renderTab() {
-    if (activeTab === "account") renderAccountTab();
-    else if (activeTab === "storage") renderStorageTab();
-    else if (activeTab === "preferences") renderPreferencesTab();
-    else if (activeTab === "security") renderSecurityTab();
+  function renderPanel() {
+    if (activeSection === "account") renderAccountPanel();
+    else if (activeSection === "preferences") renderPreferencesPanel();
+    else if (activeSection === "about") renderAboutPanel();
   }
 
-  function setActiveTab(tab) {
-    activeTab = tab;
-    tabsEl.querySelectorAll(".groups-tab").forEach((b) => {
-      const active = b.dataset.tab === tab;
-      b.classList.toggle("active", active);
-      b.setAttribute("aria-selected", String(active));
+  function selectSection(section, drillMobile = false) {
+    activeSection = section;
+    menuEl.querySelectorAll(".ps-menu-row").forEach((b) => {
+      b.classList.toggle("active", b.dataset.section === section);
     });
-    renderTab();
+    renderPanel();
+    if (drillMobile) {
+      pageEl.dataset.mobileView = "detail";
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
   }
 
-  // Wire events
-  tabsEl.querySelectorAll(".groups-tab").forEach((btn) => {
-    btn.addEventListener("click", () => setActiveTab(btn.dataset.tab));
+  // Wire menu & mobile back
+  menuEl.querySelectorAll(".ps-menu-row").forEach((btn) => {
+    btn.addEventListener("click", () => selectSection(btn.dataset.section, true));
+  });
+  mobileBackBtn.addEventListener("click", () => {
+    pageEl.dataset.mobileView = "menu";
   });
 
   document.getElementById("pf-edit-btn").addEventListener("click", openEditProfile);
-  document.getElementById("qa-password").addEventListener("click", openPasswordModal);
+  document.getElementById("open-logout-btn").addEventListener("click", () => openModal(logoutModal));
+  document.getElementById("logout-confirm-btn").addEventListener("click", async () => {
+    await signOut();
+    location.hash = "#/login";
+  });
 
-  // WhatsApp-style avatar menu triggers
+  // Avatar menu triggers
   const toggleAvMenu = (e) => {
     e.stopPropagation();
     avatarMenu.hidden = !avatarMenu.hidden;
@@ -621,6 +812,8 @@ export async function setupProfile() {
     avViewModal.hidden = false;
   });
 
+  avEditCurBtn.addEventListener("click", openEditorForCurrent);
+
   avCameraBtn.addEventListener("click", () => {
     closeAvatarMenu();
     avInputCamera.click();
@@ -634,13 +827,13 @@ export async function setupProfile() {
   avInputGallery.addEventListener("change", () => {
     const file = avInputGallery.files && avInputGallery.files[0];
     avInputGallery.value = "";
-    if (file) openCropper(file);
+    if (file) openEditorForFile(file);
   });
 
   avInputCamera.addEventListener("change", () => {
     const file = avInputCamera.files && avInputCamera.files[0];
     avInputCamera.value = "";
-    if (file) openCropper(file);
+    if (file) openEditorForFile(file);
   });
 
   avRemoveBtn.addEventListener("click", async () => {
@@ -655,36 +848,98 @@ export async function setupProfile() {
     avatarUrl = null;
     setMyProfileCache(user.id, { name: profileName, avatarPath: null, avatarUrl: null });
     syncIdentity();
-    renderTab();
+    renderPanel();
     say(msg, "Profile photo removed.", true);
   });
 
-  // Cropper drag & zoom interactions
-  cropStage.addEventListener("pointerdown", (e) => {
-    cropState.dragging = true;
-    cropState.startX = e.clientX - cropState.offsetX;
-    cropState.startY = e.clientY - cropState.offsetY;
-    cropStage.setPointerCapture(e.pointerId);
-  });
-
-  cropStage.addEventListener("pointermove", (e) => {
-    if (!cropState.dragging) return;
-    cropState.offsetX = e.clientX - cropState.startX;
-    cropState.offsetY = e.clientY - cropState.startY;
-    applyCropTransform();
-  });
-
-  ["pointerup", "pointercancel"].forEach((ev) => {
-    cropStage.addEventListener(ev, () => {
-      cropState.dragging = false;
+  // Editor tab switching
+  cropModal.querySelectorAll("[data-ed-tab]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const target = btn.dataset.edTab;
+      cropModal.querySelectorAll("[data-ed-tab]").forEach((b) => {
+        const active = b === btn;
+        b.classList.toggle("active", active);
+        b.setAttribute("aria-selected", String(active));
+      });
+      cropModal.querySelectorAll("[data-ed-panel]").forEach((panel) => {
+        panel.hidden = panel.dataset.edPanel !== target;
+      });
     });
   });
 
-  cropZoom.addEventListener("input", () => {
-    cropState.zoom = Number(cropZoom.value) || 1;
-    applyCropTransform();
+  // Pointer drag inside crop stage
+  cropStage.addEventListener("pointerdown", (e) => {
+    ed.dragging = true;
+    ed.startX = e.clientX - ed.offsetX;
+    ed.startY = e.clientY - ed.offsetY;
+    cropStage.setPointerCapture(e.pointerId);
+  });
+  cropStage.addEventListener("pointermove", (e) => {
+    if (!ed.dragging) return;
+    ed.offsetX = e.clientX - ed.startX;
+    ed.offsetY = e.clientY - ed.startY;
+    applyEditorTransform();
+  });
+  ["pointerup", "pointercancel"].forEach((ev) => {
+    cropStage.addEventListener(ev, () => { ed.dragging = false; });
   });
 
+  // 360° Rotation + +/- 90° buttons
+  edRotate.addEventListener("input", () => {
+    ed.rotation = Number(edRotate.value) || 0;
+    edDegVal.textContent = `${ed.rotation}°`;
+    applyEditorTransform();
+  });
+  document.getElementById("ed-rot-ccw").addEventListener("click", () => {
+    ed.rotation = (ed.rotation + 270) % 360;
+    syncEditorControls();
+    applyEditorTransform();
+  });
+  document.getElementById("ed-rot-cw").addEventListener("click", () => {
+    ed.rotation = (ed.rotation + 90) % 360;
+    syncEditorControls();
+    applyEditorTransform();
+  });
+
+  // Brightness, Contrast, Saturation, Zoom sliders
+  edBrightness.addEventListener("input", () => {
+    ed.brightness = Number(edBrightness.value) || 0;
+    edBrightnessVal.textContent = formatSigned(ed.brightness);
+    applyEditorTransform();
+  });
+  edContrast.addEventListener("input", () => {
+    ed.contrast = Number(edContrast.value) || 0;
+    edContrastVal.textContent = formatSigned(ed.contrast);
+    applyEditorTransform();
+  });
+  edSaturation.addEventListener("input", () => {
+    ed.saturation = Number(edSaturation.value) || 0;
+    edSaturationVal.textContent = formatSigned(ed.saturation);
+    applyEditorTransform();
+  });
+  cropZoom.addEventListener("input", () => {
+    ed.zoom = Number(cropZoom.value) || 1;
+    edZoomVal.textContent = `${ed.zoom.toFixed(1)}×`;
+    applyEditorTransform();
+  });
+
+  // Filter presets
+  cropModal.querySelectorAll("[data-filter]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      ed.filter = btn.dataset.filter;
+      syncEditorControls();
+      applyEditorTransform();
+    });
+  });
+
+  // Reset all adjustments
+  document.getElementById("ed-reset-btn").addEventListener("click", () => {
+    ed = defaultEd();
+    syncEditorControls();
+    applyEditorTransform();
+  });
+
+  // Save edited photo (upload + DB update + orphan cleanup + cache sync)
   cropSaveBtn.addEventListener("click", async () => {
     say(cropMsg, "");
     cropSaveBtn.disabled = true;
@@ -693,9 +948,14 @@ export async function setupProfile() {
     try {
       const blob = await cropAvatar(cropImg, {
         viewportSize: VIEWPORT,
-        zoom: cropState.zoom,
-        offsetX: cropState.offsetX,
-        offsetY: cropState.offsetY,
+        zoom: ed.zoom,
+        rotation: ed.rotation,
+        offsetX: ed.offsetX,
+        offsetY: ed.offsetY,
+        brightness: ed.brightness,
+        contrast: ed.contrast,
+        saturation: ed.saturation,
+        filter: ed.filter,
         outputSize: 512,
       });
       newPath = `${user.id}/avatar-${Date.now()}.jpg`;
@@ -720,29 +980,24 @@ export async function setupProfile() {
       setMyProfileCache(user.id, { name: profileName, avatarPath, avatarUrl });
       closeModal(cropModal);
       syncIdentity();
-      renderTab();
+      renderPanel();
       say(msg, "Profile photo updated!", true);
     } catch (err) {
       say(cropMsg, err && err.message ? err.message : "Could not save profile photo.");
     } finally {
       cropSaveBtn.disabled = false;
-      cropSaveBtn.textContent = "Save Photo";
+      cropSaveBtn.textContent = "Save Changes";
     }
   });
 
-  document.getElementById("logout").addEventListener("click", async () => {
-    await signOut();
-    location.hash = "#/login";
-  });
-
+  // Modal close / Escape / outside click cleanup
   document.querySelectorAll("[data-close]").forEach((btn) => {
     btn.addEventListener("click", () => {
       const target = document.getElementById(btn.dataset.close);
       if (target) closeModal(target);
     });
   });
-
-  [editModal, pwModal, cropModal, avViewModal].forEach((m) => {
+  [editModal, pwModal, logoutModal, cropModal, avViewModal].forEach((m) => {
     m.addEventListener("click", (e) => {
       if (e.target === m) closeModal(m);
     });
@@ -754,6 +1009,7 @@ export async function setupProfile() {
       closeAvatarMenu();
       closeModal(editModal);
       closeModal(pwModal);
+      closeModal(logoutModal);
       closeModal(cropModal);
       closeModal(avViewModal);
     }
@@ -770,12 +1026,13 @@ export async function setupProfile() {
     { once: true }
   );
 
+  // Edit Name submit
   editForm.addEventListener("submit", async (e) => {
     e.preventDefault();
     say(editMsg, "");
     const btn = editForm.querySelector('button[type="submit"]');
     const newName = editInput.value.trim();
-    if (!newName) { say(editMsg, "Enter a display name."); return; }
+    if (!newName) { say(editMsg, "Enter your full name."); return; }
     btn.disabled = true;
     btn.textContent = "Saving...";
     const { error } = await updateProfileName(user.id, newName);
@@ -786,10 +1043,11 @@ export async function setupProfile() {
     setMyProfileCache(user.id, { name: profileName, avatarPath, avatarUrl });
     syncIdentity();
     closeModal(editModal);
+    renderPanel();
     say(msg, "Profile updated.", true);
-    renderTab();
   });
 
+  // Change Password submit
   pwForm.addEventListener("submit", async (e) => {
     e.preventDefault();
     say(pwMsg, "");
@@ -812,7 +1070,7 @@ export async function setupProfile() {
 
   // Initial render + real Supabase data fetch
   syncIdentity();
-  renderTab();
+  renderPanel();
 
   const [profRes, groupsRes, photosRes] = await Promise.all([
     getProfile(user.id),
@@ -823,7 +1081,6 @@ export async function setupProfile() {
   if (!isAlive()) return;
 
   if (profRes.error) {
-    // Graceful fallback if avatar_path column hasn't been added in Supabase yet
     if (profRes.error.code === "42703") {
       avatarSchemaReady = false;
       const fallback = await getProfileName(user.id);
@@ -843,12 +1100,10 @@ export async function setupProfile() {
 
   if (!groupsRes.error && groupsRes.data) {
     groupCount = groupsRes.data.filter((m) => m.groups).length;
-    statGroups.textContent = String(groupCount);
   }
 
   if (!photosRes.error && typeof photosRes.count === "number") {
     photoCount = photosRes.count;
-    statPhotos.textContent = String(photoCount);
     if (storageText) {
       storageText.textContent = photoCount === 1
         ? "1 upload in private bucket"
@@ -858,5 +1113,5 @@ export async function setupProfile() {
 
   setMyProfileCache(user.id, { name: profileName, avatarPath, avatarUrl });
   syncIdentity();
-  renderTab();
+  renderPanel();
 }

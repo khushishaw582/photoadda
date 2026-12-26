@@ -489,9 +489,7 @@ export async function setupGroups() {
   }
 
   document.getElementById("open-create-btn").addEventListener("click", () => {
-    say(createMsg, "");
-    createForm.reset();
-    openModal(createModal, createForm.elements.name);
+    location.hash = "#/create-event";
   });
 
   document.getElementById("open-join-btn").addEventListener("click", () => {

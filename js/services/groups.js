@@ -3,7 +3,7 @@ import { db } from "./supabase.js";
 export function listMyGroups(userId) {
   return db
     .from("group_members")
-    .select("role, groups(id, name, invite_code)")
+    .select("role, groups(id, name, invite_code, created_by, created_at)")
     .eq("user_id", userId);
 }
 
@@ -38,4 +38,9 @@ export function createGroup(name) {
 
 export function joinGroup(code) {
   return db.rpc("join_group", { code });
+}
+
+// Optional metadata update (requires category/description/event_date/privacy/cover_path columns + UPDATE RLS)
+export function updateGroupDetails(groupId, details) {
+  return db.from("groups").update(details).eq("id", groupId);
 }

@@ -1,12 +1,59 @@
 # CURRENT_STATUS.md
 
-**Last updated:** 2026-12-21 | **Service Worker Cache:** `photoadda-v22`
+**Last updated:** 2026-12-26 | **Service Worker Cache:** `photoadda-v29`
 
 ## Summary
 
-PhotoAdda is a minimal **vanilla HTML + modular CSS + native ES Module JavaScript PWA**. Both **Dark** (confirmed live on `#/profile` — royal violet/magenta silk waves, rose-gold arcs, glossy active nav pill, zero `.pf-tabs` scrollbar) and **Light** (pearl white/lavender silk waves with shimmering lilac-white arcs) now share the exact same bespoke inline-SVG `--bg-artwork` wave design and glossy lavender glass pill bars (`--glass-*`). `sw.js` is bumped to `photoadda-v22`; static checks pass (`0` errors). *(Note: `README.md` intentionally not updated per user preference.)*
+PhotoAdda is a minimal **vanilla HTML + modular CSS + native ES Module JavaScript PWA** styled in **Warm Cream & Espresso Editorial** (`Playfair Display` + `DM Sans`) using the user's real logo images. **Profile & Settings (`#/profile`)** now features a clean Settings menu (desktop 2-column / mobile drill-down) covering **Profile**, **Account Settings** (with real Last Sign In & browser Device), **Preferences** (quick Dark/Light switch + System/Light/Dark cards), **About PhotoAdda**, **Logout?** confirmation modal, and an enhanced **360° Photo Editor** (rotate, Brightness/Contrast/Saturation, Zoom/pan, 6 real Filters, Reset). `sw.js` is bumped to `photoadda-v29`; static checks pass (`0` errors). *(Note: `README.md` intentionally not updated per user preference.)*
 
 ## Last Completed Work
+
+- **2026-12-26 (Profile & Settings Redesign + 360° Photo Editor):**
+  - Upgraded `js/utils/image.js` with `AVATAR_FILTERS`, `buildAvatarFilter()`, and enhanced `cropAvatar()` supporting `0°–360°` rotation, Brightness/Contrast/Saturation, Zoom/pan, and 6 real canvas Filters (`Normal`, `Warm`, `B&W`, `Sepia`, `Soft`, `Fade`).
+  - Rebuilt `js/pages/profile.js` and added `.ps-*` / `.ed-*` styles in `css/components.css`: desktop 2-column & mobile drill-down navigation (`Profile`, `Account Settings` with real Last Sign In & detected Device, `Preferences` with quick Dark/Light switch + System/Light/Dark cards, `About PhotoAdda`), **Logout?** confirmation modal, and full **Edit Profile Photo** editor (rule-of-thirds grid, `0°–360°` slider + `±90°` buttons, Adjust/Crop/Filters tabs, Reset, re-edit current photo). Intentionally omitted fake 2FA toggle and fake IP location.
+  - Bumped `sw.js` to `photoadda-v29`. Updated `AGENTS.md`, `ARCHITECTURE.md`, `TASK_TRACKER.md`, `CURRENT_STATUS.md` (`README.md` untouched).
+
+- **2026-12-26 (Dedicated Create New Event Screen `#/create-event`):**
+  - Created `js/pages/create-event.js` and `.ce-*` styles in `css/components.css` matching the desktop & mobile reference flows: Event Name, 6 categories (`Wedding`, `Birthday`, `College Fest`, `Trip`, `Party`, `Other Events`) + mobile bottom sheet, Description, custom interactive Calendar Date Picker sheet, Privacy (`Invite Only`), drag-and-drop Cover Image (`compress()` → private `photos` bucket), mobile 2-step `Continue` / `Back` flow, and **Event Created!** screen (summary card, invitation link + copy, Web Share, real QR code).
+  - Added `updateGroupDetails()` in `js/services/groups.js` (best-effort save for optional metadata columns, non-blocking until SQL is run).
+  - Wired `#/create-event` in `js/router.js` (highlighting `Events` nav), pointed Dashboard & Events **Create New Event** buttons to `#/create-event`, added `./js/pages/create-event.js` to `sw.js` `FILES`, and bumped `CACHE` to `photoadda-v28`.
+  - Updated `AGENTS.md`, `ARCHITECTURE.md`, `TASK_TRACKER.md`, `CURRENT_STATUS.md` (`README.md` untouched).
+
+- **2026-12-24 (Live Favorites & Trash Integration):**
+  - Updated `supabase/schema.sql` with `public.favorites` table + RLS, `photos.deleted_at` column, and `"photos update own"` policy (user ran SQL live).
+  - Updated `js/services/storage.js` to filter `.is("deleted_at", null)` on all active photo queries (`listGroupPhotos`, `listRecentPhotos`, `listMyPhotos`, `countMyPhotos`) and added `getFavoriteIds()`.
+  - Added pure `createFavButton()`/`setFavButtonState()` helpers in `js/utils/dom.js` and `.photo-fav-btn` styles in `css/components.css`.
+  - Wired heart toggle buttons onto `feed.js`, `my-photos.js`, `find.js`, and `group.js` (tiles + lightbox), filtered trashed items in `favorites.js`, switched `group.js` **Remove** to `softDeletePhoto()`, and aligned `canDelete` to uploader-only (`photos update own` RLS).
+  - Bumped `sw.js` to `photoadda-v27`. Updated `AGENTS.md`, `ARCHITECTURE.md`, `TASK_TRACKER.md`, `CURRENT_STATUS.md` (`README.md` untouched).
+
+- **2026-12-24 (Real PNG Logo, Flat Active Nav Box, Find/Favorites/Trash/Storage Pages):**
+  - Replaced generated camera SVGs in `index.html` (`icons/icon-192.png`, `96px`) and `js/pages/auth.js` (`icons/icon-512.png`, `116px` mobile / `184px` desktop) with circular `object-fit: cover` framing (zero white bars).
+  - Flattened `.nav a.active`, `.gallery-tab.active`, and `.view-toggle button.active` to clean `var(--selected)` with zero beveled glossy border/shadow.
+  - Added `js/pages/find.js` (`#/find`), `js/pages/favorites.js` (`#/favorites`, graceful `42P01` setup notice), `js/pages/trash.js` (`#/trash`, graceful `42703` setup notice), and `js/pages/storage.js` (`#/storage`, real counts & verified private bucket limits), plus helpers in `js/services/storage.js`.
+  - Updated `js/router.js`, `index.html` (sidebar + clickable Storage card + `.nav-mobile-hide`), `js/pages/feed.js` (mobile quick-nav chips + `#/find` banner link), and `sw.js` (`photoadda-v26`, `32` `FILES`).
+  - Updated `AGENTS.md`, `ARCHITECTURE.md`, `TASK_TRACKER.md`, `CURRENT_STATUS.md` (`README.md` untouched).
+
+- **2026-12-24 (Logo/Icon Fix, Typography Polish, My Photos / Shared Albums Pages & Google OAuth Guard):**
+  - Scoped `.nav a svg` in `css/base.css` (fixing `.nav svg` overriding `.logo-mark svg` down to 24px and thinning its stroke); enlarged `.logo-mark` to `72px` and `.nav .logo-mark svg` to `54×45` (`stroke-width: 4.6`).
+  - Replaced synthetic `font-weight: 800` with `700` and applied `var(--font-display)` to `.groups-title-row h2`, `.gd-banner-text h2`, `.pf-topbar h2`, `.pf-display-name`, and `.pf-stat-value` in `css/components.css`.
+  - Added `listMyPhotos()` (`js/services/storage.js`), created real `js/pages/my-photos.js` (`#/my-photos`) and `js/pages/shared.js` (`#/shared`), wired them in `js/router.js`, updated `index.html` sidebar labels/icons (`Dashboard`, `Events`, `My Photos`, `Shared Albums`, `Upload`, `Profile`), and added both files to `sw.js` `FILES`.
+  - Added `isGoogleAuthEnabled()` (`js/services/auth.js`) and wired it into `js/pages/auth.js` so unconfigured Google OAuth shows a clean inline notice instead of redirecting to raw Supabase JSON `400`.
+  - Bumped `sw.js` to `photoadda-v25`. Updated `AGENTS.md`, `ARCHITECTURE.md`, `TASK_TRACKER.md`, `CURRENT_STATUS.md` (`README.md` untouched).
+
+- **2026-12-24 (Official Camera Logo & Main Dashboard Redesign):**
+  - Updated the PhotoAdda brand logo in `index.html` (sidebar + tagline) and `js/pages/auth.js` (Login/Signup) to a crisp continuous single-line camera SVG matching the user's logo inside `var(--circle-bg)`.
+  - Extended `listMyGroups` in `js/services/groups.js` to include `created_by, created_at`.
+  - Rebuilt `js/pages/feed.js` and appended responsive `.dash-*` styles to `css/components.css`: personalized time-of-day greeting, search + real avatar, stats row (`Total Events`, `Total Photos`, `My Memories`) + `+ Create New Event` modal (`createGroup` RPC), `Find My Photos` banner, `Recent Events` (+ dashed Create card), `Recently Uploaded Photos` strip (`5` + `+N`), `Shared Albums` (real joined/multi-member groups + creator lookup), mobile Storage card, and full filterable Masonry/List gallery.
+  - Bumped `sw.js` to `photoadda-v24`. Updated `AGENTS.md`, `ARCHITECTURE.md`, `TASK_TRACKER.md`, `CURRENT_STATUS.md` (`README.md` untouched).
+
+- **2026-12-24 (Warm Cream & Espresso Rebrand, Typography & Login/Signup Redesign):**
+  - Loaded free Google Fonts (`Playfair Display` headings/logo + `DM Sans` UI/body) in `index.html`; updated `theme-color` & `manifest.json` (`#F3E6DA` / `#7B4B2A`).
+  - Rewrote `css/tokens.css` with Warm Cream & Espresso Light/Dark palettes, typography tokens (`--font-display`, `--font-body`), inline-SVG dappled leaf-shadow `--bg-artwork`, and warm frosted `--glass-*` tokens.
+  - Updated `css/base.css` with global font rules, editorial heading styles, and edge-to-edge `main.no-nav`.
+  - Extended `js/services/auth.js` (`resetPassword`, `signInWithGoogle`, `onAuthStateChange`) and `js/main.js` (`PASSWORD_RECOVERY` handler → `#/profile`).
+  - Rebuilt `js/pages/auth.js` & `.auth-*` styles in `css/components.css` matching the 3 uploaded laptop/phone references (camera logo, `— PhotoAdda —`, tagline, icon inputs, password eye toggles, Remember me, Forgot password modal, Google OAuth button, min-8-char signup & confirm validation, `pendingJoin` notice).
+  - Updated leftover purple accents in `feed.js`, `upload.js`, `profile.js` (`Appearance (Warm Espresso)`), and `components.css` (and restored global `label` rule for modal forms).
+  - Bumped `sw.js` to `photoadda-v23`. Updated `AGENTS.md`, `ARCHITECTURE.md`, `TASK_TRACKER.md`, `CURRENT_STATUS.md` (`README.md` untouched).
 
 - **2026-12-21 (Live `supabase/schema.sql` Snapshot & Security Audit):**
   - Populated `supabase/schema.sql` from the user's real read-only Supabase catalog snapshot: 4 RLS-enabled tables (`profiles`, `groups`, `group_members`, `photos`), constraints, `on_auth_user_created` trigger, 4 `SECURITY DEFINER` functions (`handle_new_user`, `is_member`, `create_group`, `join_group`), 2 private buckets (`photos`: 10 MB `jpeg/png/webp`; `avatars`: no limits yet), and all 15 `public`/`storage.objects` RLS policies.
@@ -116,6 +163,20 @@ PhotoAdda is a minimal **vanilla HTML + modular CSS + native ES Module JavaScrip
 4. Paste actual Supabase SQL schema, RPCs, Storage bucket config, and RLS policies into `supabase/schema.sql` for security review.
 
 ## Changelog
+
+- **2026-12-26:** Redesigned **Profile & Settings (`#/profile`)** with desktop 2-col / mobile drill-down navigation, **360° Photo Editor** (rotate, Brightness/Contrast/Saturation, Zoom/pan, 6 Filters, Reset), real **Last Sign In** & Device, quick **Dark/Light** switch, and **Logout?** confirmation modal; bumped `sw.js` to `photoadda-v29`; updated `AGENTS.md`, `ARCHITECTURE.md`, `TASK_TRACKER.md`, `CURRENT_STATUS.md` (`README.md` skipped).
+
+- **2026-12-26:** Built dedicated **Create New Event (`#/create-event`)** screen with 6 categories, custom calendar picker, cover image upload, mobile 2-step sheets, and **Event Created!** invite link + QR screen; bumped `sw.js` to `photoadda-v28`; updated `AGENTS.md`, `ARCHITECTURE.md`, `TASK_TRACKER.md`, `CURRENT_STATUS.md` (`README.md` skipped).
+
+- **2026-12-24:** Wired live **Favorites** heart toggles across all galleries + lightbox and **Trash** soft-delete/restore (`photos.deleted_at`); synced `supabase/schema.sql`; bumped `sw.js` to `photoadda-v27`; updated `AGENTS.md`, `ARCHITECTURE.md`, `TASK_TRACKER.md`, `CURRENT_STATUS.md` (`README.md` skipped).
+
+- **2026-12-24:** Used real logo PNGs (`icons/icon-192.png`, `icon-512.png`) at larger sizes, flattened active nav pill to `var(--selected)`, created **Find My Photos**, **Favorites**, **Trash**, and **Storage** pages + mobile quick-nav chips; bumped `sw.js` to `photoadda-v26`; updated `AGENTS.md`, `ARCHITECTURE.md`, `TASK_TRACKER.md`, `CURRENT_STATUS.md` (`README.md` skipped).
+
+- **2026-12-24:** Fixed tiny sidebar camera logo (`.nav a svg` scoping), aligned `Playfair Display` `700` headings/stats, created real **My Photos** & **Shared Albums** pages + updated sidebar nav, added Google OAuth pre-check guard; bumped `sw.js` to `photoadda-v25`; updated `AGENTS.md`, `ARCHITECTURE.md`, `TASK_TRACKER.md`, `CURRENT_STATUS.md` (`README.md` skipped).
+
+- **2026-12-24:** Added user's continuous-line camera logo across sidebar/auth and redesigned Main Dashboard (`#/feed`) with greeting, real stats, `Create New Event` modal, `Find My Photos` banner, `Recent Events`, `Recently Uploaded Photos` strip, `Shared Albums`, and mobile Storage card; bumped `sw.js` to `photoadda-v24`; updated `AGENTS.md`, `ARCHITECTURE.md`, `TASK_TRACKER.md`, `CURRENT_STATUS.md` (`README.md` skipped).
+
+- **2026-12-24:** Rebranded entire app to **Warm Cream & Espresso Editorial** palette (`Playfair Display` + `DM Sans`) and redesigned Login/Signup screens (desktop split / mobile stacked, camera logo, eye toggles, Remember me, Forgot password modal, Google OAuth, inline validation); bumped `sw.js` to `photoadda-v23`; updated `AGENTS.md`, `ARCHITECTURE.md`, `TASK_TRACKER.md`, `CURRENT_STATUS.md` (`README.md` skipped).
 
 - **2026-12-21:** Populated `supabase/schema.sql` from verified live Supabase snapshot and documented RLS/security audit findings in `AGENTS.md`, `ARCHITECTURE.md`, `TASK_TRACKER.md`, `CURRENT_STATUS.md` (`README.md` skipped; `sw.js` unchanged at `photoadda-v22`).
 

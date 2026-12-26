@@ -1,6 +1,6 @@
 # AGENTS.md
 
-**Last updated:** 2026-12-21
+**Last updated:** 2026-12-26
 
 Shared instructions for **all** AI coding assistants (Antigravity, Claude Free, and others) and human contributors working on PhotoAdda (`d:\photoAdda`).
 
@@ -31,7 +31,7 @@ Shared instructions for **all** AI coding assistants (Antigravity, Claude Free, 
   - `css/`: `tokens.css` → `base.css` → `components.css` (order matters!)
   - `js/`: `main.js`, `router.js`, `config.js`, `state.js`
   - `js/services/`: `supabase.js`, `auth.js`, `groups.js`, `storage.js`
-  - `js/pages/`: `auth.js`, `feed.js`, `upload.js`, `groups.js`, `group.js`, `profile.js`
+  - `js/pages/`: `auth.js`, `feed.js`, `my-photos.js`, `shared.js`, `find.js`, `favorites.js`, `trash.js`, `storage.js`, `upload.js`, `groups.js`, `create-event.js`, `group.js`, `profile.js`
   - `js/utils/`: `dom.js`, `image.js`, `invite.js`, `nav-tooltip.js`
 - **Database schema:** `supabase/schema.sql` contains the verified live snapshot (tables, constraints, triggers, RPCs, buckets, RLS policies, and audit notes). Never invent unverified schema details or weaken RLS policies.
 - **No automated test suite.** Use `node --check <file>` for syntax checks (with ESM supported via `.js` / `--input-type=module` when needed).
@@ -56,7 +56,7 @@ Shared instructions for **all** AI coding assistants (Antigravity, Claude Free, 
 - **Free-only stack:** Do not introduce paid services or dependencies.
 - **Separation of concerns:** Keep Supabase/API calls in `js/services/`, view rendering & event wiring in `js/pages/`, pure helpers in `js/utils/`, routing in `js/router.js`, and shared state in `js/state.js`. Avoid over-engineering.
 - **Responsive design:** Every screen must work on mobile (`< 768px`, bottom nav with iOS safe-area support) and desktop (`>= 768px`, 200px left sidebar).
-- **Theme support (Lavender Dream):** Every screen must support light, dark, and system themes using CSS custom properties from `css/tokens.css` (no hardcoded hex colors in components).
+- **Theme support (Warm Cream & Espresso Editorial):** Every screen must support light, dark, and system themes using CSS custom properties from `css/tokens.css` (`Playfair Display` headings + `DM Sans` UI; no hardcoded hex colors in components).
 - **Safe DOM rendering:** Always use `textContent` / `createElement` for untrusted user data. Be careful with `innerHTML`.
 - **Small, focused edits:** Preserve existing working functionality; avoid unrelated refactors.
 - **Product naming:** Use `PhotoAdda` consistently.
@@ -64,7 +64,7 @@ Shared instructions for **all** AI coding assistants (Antigravity, Claude Free, 
 
 ## 6. Service Worker Cache Management (`sw.js`)
 
-Current cache: `const CACHE = "photoadda-v22";`
+Current cache: `const CACHE = "photoadda-v29";`
 
 1. Do **not** bump `CACHE` after every code edit or for **documentation-only** changes.
 2. Bump `CACHE` once when precached application files change and a new cache generation is required (e.g., after moving/adding/renaming files).

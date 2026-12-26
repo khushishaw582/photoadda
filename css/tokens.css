@@ -1,145 +1,140 @@
-/* Soft Lavender Silk Waves: LIGHT tokens (default) */
+/* Warm Cream & Espresso Editorial: LIGHT tokens (default) */
 :root {
-    --bg: #FBF7FF;
-    --bg-secondary: #F2E8FC;
-    --surface: rgba(255, 255, 255, 0.80);
-    --sidebar: #F4ECFD;
-    --sidebar-glass: rgba(250, 245, 255, 0.74);
-    --primary: #7950B5;
-    --primary-hover: #6741A0;
-    --on-primary: #FFFFFF;
-    --border: rgba(146, 102, 214, 0.24);
-    --text: #2A1940;
-    --muted: #6C5A86;
-    --selected: #E9DDF9;
-    --success: #24845B;
-    --error: #C44552;
-    --warning: #A66B18;
-    --info: #386CB5;
+    --font-display: "Playfair Display", Georgia, "Times New Roman", serif;
+    --font-body: "DM Sans", system-ui, -apple-system, sans-serif;
+
+    --bg: #F3E6DA;
+    --bg-secondary: #ECDEC9;
+    --surface: rgba(251, 246, 240, 0.94);
+    --sidebar: #EFE2D4;
+    --sidebar-glass: rgba(244, 232, 220, 0.86);
+    --primary: #7B4B2A;
+    --primary-hover: #643B1F;
+    --on-primary: #FFFBF7;
+    --border: #E0D0C0;
+    --text: #3A2215;
+    --muted: #756154;
+    --selected: #ECE0D2;
+    --circle-bg: #EEDDCA;
+    --input-bg: #FFFFFF;
+    --success: #2F7A52;
+    --error: #B53D3B;
+    --warning: #9F651D;
+    --info: #3A648F;
     --nav-h: 60px;
     --sidebar-w: 224px;
     --radius-sm: 10px;
     --radius-md: 14px;
-    --radius-lg: 20px;
-    --shadow-sm: 0 4px 16px rgba(121, 80, 181, 0.08);
-    --shadow-md: 0 14px 36px rgba(121, 80, 181, 0.16);
-    --bg-gradient: linear-gradient(135deg, #FBF7FF 0%, #EFE2FF 48%, #F8F1FF 100%);
-    /* Inline SVG: airy lavender silk waves, diagonal light beams & shimmering glowing arcs (matching Dark theme) */
-    --bg-artwork: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1440 900' preserveAspectRatio='xMidYMid slice'%3E%3Cdefs%3E%3ClinearGradient id='lBase' x1='0%25' y1='0%25' x2='100%25' y2='100%25'%3E%3Cstop offset='0%25' stop-color='%23F7EEFF'/%3E%3Cstop offset='38%25' stop-color='%23E9D4FF'/%3E%3Cstop offset='68%25' stop-color='%23F4E7FF'/%3E%3Cstop offset='100%25' stop-color='%23FFFFFF'/%3E%3C/linearGradient%3E%3CradialGradient id='lGlow1' cx='26%25' cy='34%25' r='44%25'%3E%3Cstop offset='0%25' stop-color='%23CFA0FF' stop-opacity='0.48'/%3E%3Cstop offset='60%25' stop-color='%23E7CDFF' stop-opacity='0.22'/%3E%3Cstop offset='100%25' stop-color='%23FFFFFF' stop-opacity='0'/%3E%3C/radialGradient%3E%3CradialGradient id='lGlow2' cx='72%25' cy='82%25' r='36%25'%3E%3Cstop offset='0%25' stop-color='%23F5C2F2' stop-opacity='0.42'/%3E%3Cstop offset='100%25' stop-color='%23FFFFFF' stop-opacity='0'/%3E%3C/radialGradient%3E%3ClinearGradient id='lArc' x1='0%25' y1='0%25' x2='100%25' y2='100%25'%3E%3Cstop offset='0%25' stop-color='%23C084FC' stop-opacity='0'/%3E%3Cstop offset='28%25' stop-color='%239B62E5' stop-opacity='0.78'/%3E%3Cstop offset='54%25' stop-color='%23FFFFFF' stop-opacity='0.96'/%3E%3Cstop offset='78%25' stop-color='%23E69BE8' stop-opacity='0.76'/%3E%3Cstop offset='100%25' stop-color='%23C084FC' stop-opacity='0'/%3E%3C/linearGradient%3E%3ClinearGradient id='lBeam' x1='0%25' y1='0%25' x2='100%25' y2='100%25'%3E%3Cstop offset='0%25' stop-color='%23FFFFFF' stop-opacity='0.62'/%3E%3Cstop offset='50%25' stop-color='%23DFB8FF' stop-opacity='0.14'/%3E%3Cstop offset='100%25' stop-color='%23FFFFFF' stop-opacity='0'/%3E%3C/linearGradient%3E%3Cfilter id='lfg'%3E%3CfeGaussianBlur stdDeviation='10'/%3E%3C/filter%3E%3Cfilter id='lfgSoft'%3E%3CfeGaussianBlur stdDeviation='26'/%3E%3C/filter%3E%3C/defs%3E%3Crect width='1440' height='900' fill='url(%23lBase)'/%3E%3Crect width='1440' height='900' fill='url(%23lGlow1)'/%3E%3Crect width='1440' height='900' fill='url(%23lGlow2)'/%3E%3Cg filter='url(%23lfgSoft)' opacity='0.82'%3E%3Cpolygon points='-60,0 260,0 640,900 180,900' fill='url(%23lBeam)'/%3E%3Cpolygon points='120,0 320,0 860,900 560,900' fill='url(%23lBeam)'/%3E%3Cpolygon points='580,0 740,0 1180,900 940,900' fill='url(%23lBeam)' opacity='0.55'/%3E%3C/g%3E%3Cg fill='none' stroke='%238B5CF6' stroke-opacity='0.18' stroke-width='1.15'%3E%3Cpath d='M-40,560 C260,460 540,860 980,760 C1220,700 1360,610 1480,550'/%3E%3Cpath d='M-40,578 C270,485 550,872 990,775 C1225,718 1365,628 1480,572'/%3E%3Cpath d='M-40,596 C280,510 560,884 1000,790 C1230,736 1370,646 1480,594'/%3E%3Cpath d='M-40,614 C290,535 570,896 1010,805 C1235,754 1375,664 1480,616'/%3E%3Cpath d='M-40,632 C300,560 580,908 1020,820 C1240,772 1380,682 1480,638'/%3E%3Cpath d='M-40,650 C310,585 590,920 1030,835 C1245,790 1385,700 1480,660'/%3E%3Cpath d='M-40,668 C320,610 600,932 1040,850 C1250,808 1390,718 1480,682'/%3E%3Cpath d='M-40,686 C330,635 610,944 1050,865 C1255,826 1395,736 1480,704'/%3E%3Cpath d='M740,-20 C980,40 1180,290 1490,380'/%3E%3Cpath d='M770,-20 C1000,32 1200,268 1490,356'/%3E%3Cpath d='M800,-20 C1020,24 1220,246 1490,332'/%3E%3Cpath d='M830,-20 C1040,16 1240,224 1490,308'/%3E%3Cpath d='M860,-20 C1060,8 1260,202 1490,284'/%3E%3Cpath d='M890,-20 C1080,0 1280,180 1490,260'/%3E%3Cpath d='M920,-20 C1100,-8 1300,158 1490,236'/%3E%3C/g%3E%3Cg fill='none' filter='url(%23lfg)' opacity='0.65'%3E%3Cpath d='M-30,552 C265,455 545,862 985,758 C1225,698 1365,606 1480,545' stroke='%23C084FC' stroke-width='9'/%3E%3Cpath d='M755,-20 C985,42 1185,295 1490,386' stroke='%23E8A4F2' stroke-width='8'/%3E%3C/g%3E%3Cg fill='none'%3E%3Cpath d='M-30,552 C265,455 545,862 985,758 C1225,698 1365,606 1480,545' stroke='url(%23lArc)' stroke-width='2.6'/%3E%3Cpath d='M755,-20 C985,42 1185,295 1490,386' stroke='url(%23lArc)' stroke-width='2.2'/%3E%3C/g%3E%3C/svg%3E");
-    --bg-overlay: radial-gradient(860px circle at 50% 45%, rgba(255, 255, 255, 0.14) 0%, rgba(242, 232, 252, 0.12) 100%);
-    /* Glossy Lavender Glass Bar Tokens */
-    --glass-bg: linear-gradient(180deg, rgba(255, 255, 255, 0.86) 0%, rgba(212, 180, 255, 0.36) 46%, rgba(244, 232, 255, 0.82) 100%);
-    --glass-bg-focus: linear-gradient(180deg, rgba(255, 255, 255, 0.94) 0%, rgba(218, 190, 255, 0.44) 48%, rgba(249, 241, 255, 0.92) 100%);
-    --glass-border: rgba(154, 108, 232, 0.48);
+    --radius-lg: 22px;
+    --shadow-sm: 0 3px 14px rgba(58, 34, 21, 0.06);
+    --shadow-md: 0 16px 40px rgba(58, 34, 21, 0.11);
+    --bg-gradient: linear-gradient(135deg, #EFE0D2 0%, #F7EDE4 52%, #EFE2D4 100%);
+    /* Inline SVG: warm sunlit linen with soft dappled leaf shadows (no external assets) */
+    --bg-artwork: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1440 900' preserveAspectRatio='xMidYMid slice'%3E%3Cdefs%3E%3ClinearGradient id='wBase' x1='0%25' y1='0%25' x2='100%25' y2='100%25'%3E%3Cstop offset='0%25' stop-color='%23ECDACB'/%3E%3Cstop offset='46%25' stop-color='%23F7EDE4'/%3E%3Cstop offset='100%25' stop-color='%23F0E3D6'/%3E%3C/linearGradient%3E%3CradialGradient id='wSun' cx='78%25' cy='22%25' r='58%25'%3E%3Cstop offset='0%25' stop-color='%23FFFBF6' stop-opacity='0.78'/%3E%3Cstop offset='100%25' stop-color='%23FFFBF6' stop-opacity='0'/%3E%3C/radialGradient%3E%3Cfilter id='leafBlur' x='-20%25' y='-20%25' width='140%25' height='140%25'%3E%3CfeGaussianBlur stdDeviation='18'/%3E%3C/filter%3E%3C/defs%3E%3Crect width='1440' height='900' fill='url(%23wBase)'/%3E%3Crect width='1440' height='900' fill='url(%23wSun)'/%3E%3Cg filter='url(%23leafBlur)' fill='%23C8AE98' fill-opacity='0.26'%3E%3Cpath d='M-40,30 Q90,90 190,40 Q120,145 -20,130 Z'/%3E%3Cpath d='M-20,170 Q130,180 260,95 Q185,235 0,255 Z'/%3E%3Cpath d='M-60,310 Q105,320 225,225 Q160,390 -30,415 Z'/%3E%3Cpath d='M20,445 Q175,420 285,335 Q215,495 40,545 Z'/%3E%3Cpath d='M90,-20 Q210,85 330,30 Q260,150 100,120 Z'/%3E%3Cpath d='M-30,590 Q110,560 195,485 Q135,640 -20,690 Z'/%3E%3Cellipse cx='120' cy='80' rx='180' ry='36' transform='rotate(-26 120 80)' fill-opacity='0.18'/%3E%3Cellipse cx='200' cy='270' rx='210' ry='42' transform='rotate(-32 200 270)' fill-opacity='0.16'/%3E%3C/g%3E%3C/svg%3E");
+    --bg-overlay: radial-gradient(900px circle at 60% 40%, rgba(255, 251, 246, 0.18) 0%, transparent 70%);
+    /* Warm Frosted Glass Control Tokens */
+    --glass-bg: rgba(255, 252, 248, 0.82);
+    --glass-bg-focus: #FFFFFF;
+    --glass-border: #D9C6B3;
     --glass-shadow:
-        inset 0 2px 3px rgba(255, 255, 255, 0.95),
-        inset 0 -4px 7px rgba(132, 74, 214, 0.28),
-        inset 0 0 14px rgba(196, 158, 255, 0.28),
-        0 8px 22px -6px rgba(128, 76, 206, 0.28),
-        0 2px 6px rgba(128, 76, 206, 0.12);
+        inset 0 1px 0 rgba(255, 255, 255, 0.9),
+        0 4px 14px rgba(58, 34, 21, 0.06);
     --glass-shadow-focus:
-        inset 0 2px 4px rgba(255, 255, 255, 0.98),
-        inset 0 -4px 8px rgba(121, 80, 181, 0.34),
-        0 0 0 3px rgba(167, 122, 242, 0.28),
-        0 10px 26px -6px rgba(121, 80, 181, 0.32);
-    --glass-active-bg: linear-gradient(180deg, rgba(255, 255, 255, 0.72) 0%, rgba(196, 155, 255, 0.56) 52%, rgba(232, 212, 255, 0.78) 100%);
-    --backdrop: rgba(34, 16, 56, 0.42);
-    --hero-a: rgba(246, 236, 255, 0.86);
-    --hero-b: rgba(226, 203, 255, 0.82);
-    --skeleton-a: #EFE6FA;
-    --skeleton-b: #E1D1F6;
+        0 0 0 3px rgba(123, 75, 42, 0.16),
+        0 6px 18px rgba(58, 34, 21, 0.08);
+    --glass-active-bg: linear-gradient(180deg, #FBF6F0 0%, #EADBCB 100%);
+    --backdrop: rgba(42, 24, 14, 0.44);
+    --hero-a: #EFE0D1;
+    --hero-b: #E5CEB8;
+    --skeleton-a: #EFE3D7;
+    --skeleton-b: #E4D4C3;
     color-scheme: light;
 }
 
 /* DARK tokens: when phone/laptop is in dark mode (and user did not force light) */
 @media (prefers-color-scheme: dark) {
     :root:not([data-theme="light"]) {
-        --bg: #220533;
-        --bg-secondary: #310847;
-        --surface: rgba(42, 12, 59, 0.80);
-        --sidebar: #260638;
-        --sidebar-glass: rgba(30, 7, 45, 0.76);
-        --primary: #C084FC;
-        --primary-hover: #D8B4FE;
-        --on-primary: #1E052D;
-        --border: rgba(224, 174, 255, 0.22);
-        --text: #FCF6FF;
-        --muted: #D7C0E6;
-        --selected: rgba(192, 132, 252, 0.26);
-        --success: #65D6A0;
-        --error: #FF8DA0;
-        --warning: #F5C878;
-        --info: #93C5FD;
-        --shadow-sm: 0 4px 18px rgba(10, 0, 20, 0.36);
-        --shadow-md: 0 14px 36px rgba(10, 0, 20, 0.48);
-        --bg-gradient: linear-gradient(135deg, #270438 0%, #5A0B73 48%, #220432 100%);
-        /* Inline SVG: deep royal violet/magenta silk waves & rose-gold glowing arcs */
-        --bg-artwork: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1440 900' preserveAspectRatio='xMidYMid slice'%3E%3Cdefs%3E%3ClinearGradient id='dBase' x1='0%25' y1='0%25' x2='100%25' y2='100%25'%3E%3Cstop offset='0%25' stop-color='%23330447'/%3E%3Cstop offset='38%25' stop-color='%236A0B7D'/%3E%3Cstop offset='68%25' stop-color='%234A0661'/%3E%3Cstop offset='100%25' stop-color='%23230330'/%3E%3C/linearGradient%3E%3CradialGradient id='dGlow1' cx='26%25' cy='34%25' r='44%25'%3E%3Cstop offset='0%25' stop-color='%23B9139E' stop-opacity='0.65'/%3E%3Cstop offset='60%25' stop-color='%237A0D82' stop-opacity='0.24'/%3E%3Cstop offset='100%25' stop-color='%23000000' stop-opacity='0'/%3E%3C/radialGradient%3E%3CradialGradient id='dGlow2' cx='72%25' cy='82%25' r='36%25'%3E%3Cstop offset='0%25' stop-color='%23D626B8' stop-opacity='0.48'/%3E%3Cstop offset='100%25' stop-color='%23000000' stop-opacity='0'/%3E%3C/radialGradient%3E%3ClinearGradient id='goldArc' x1='0%25' y1='0%25' x2='100%25' y2='100%25'%3E%3Cstop offset='0%25' stop-color='%23FF9EE5' stop-opacity='0'/%3E%3Cstop offset='32%25' stop-color='%23FFDDC9' stop-opacity='0.95'/%3E%3Cstop offset='56%25' stop-color='%23FFF0E2' stop-opacity='1'/%3E%3Cstop offset='82%25' stop-color='%23E38CE5' stop-opacity='0.7'/%3E%3Cstop offset='100%25' stop-color='%23FF9EE5' stop-opacity='0'/%3E%3C/linearGradient%3E%3ClinearGradient id='beam' x1='0%25' y1='0%25' x2='100%25' y2='100%25'%3E%3Cstop offset='0%25' stop-color='%23FF45C6' stop-opacity='0.34'/%3E%3Cstop offset='50%25' stop-color='%23D918AE' stop-opacity='0.06'/%3E%3Cstop offset='100%25' stop-color='%23000000' stop-opacity='0'/%3E%3C/linearGradient%3E%3Cfilter id='fg'%3E%3CfeGaussianBlur stdDeviation='10'/%3E%3C/filter%3E%3Cfilter id='fgSoft'%3E%3CfeGaussianBlur stdDeviation='26'/%3E%3C/filter%3E%3C/defs%3E%3Crect width='1440' height='900' fill='url(%23dBase)'/%3E%3Crect width='1440' height='900' fill='url(%23dGlow1)'/%3E%3Crect width='1440' height='900' fill='url(%23dGlow2)'/%3E%3Cg filter='url(%23fgSoft)' opacity='0.72'%3E%3Cpolygon points='-60,0 260,0 640,900 180,900' fill='url(%23beam)'/%3E%3Cpolygon points='120,0 320,0 860,900 560,900' fill='url(%23beam)'/%3E%3Cpolygon points='580,0 740,0 1180,900 940,900' fill='url(%23beam)' opacity='0.5'/%3E%3C/g%3E%3Cg fill='none' stroke='%23E37DF0' stroke-opacity='0.22' stroke-width='1.1'%3E%3Cpath d='M-40,560 C260,460 540,860 980,760 C1220,700 1360,610 1480,550'/%3E%3Cpath d='M-40,578 C270,485 550,872 990,775 C1225,718 1365,628 1480,572'/%3E%3Cpath d='M-40,596 C280,510 560,884 1000,790 C1230,736 1370,646 1480,594'/%3E%3Cpath d='M-40,614 C290,535 570,896 1010,805 C1235,754 1375,664 1480,616'/%3E%3Cpath d='M-40,632 C300,560 580,908 1020,820 C1240,772 1380,682 1480,638'/%3E%3Cpath d='M-40,650 C310,585 590,920 1030,835 C1245,790 1385,700 1480,660'/%3E%3Cpath d='M-40,668 C320,610 600,932 1040,850 C1250,808 1390,718 1480,682'/%3E%3Cpath d='M-40,686 C330,635 610,944 1050,865 C1255,826 1395,736 1480,704'/%3E%3Cpath d='M740,-20 C980,40 1180,290 1490,380'/%3E%3Cpath d='M770,-20 C1000,32 1200,268 1490,356'/%3E%3Cpath d='M800,-20 C1020,24 1220,246 1490,332'/%3E%3Cpath d='M830,-20 C1040,16 1240,224 1490,308'/%3E%3Cpath d='M860,-20 C1060,8 1260,202 1490,284'/%3E%3Cpath d='M890,-20 C1080,0 1280,180 1490,260'/%3E%3Cpath d='M920,-20 C1100,-8 1300,158 1490,236'/%3E%3C/g%3E%3Cg fill='none' filter='url(%23fg)' opacity='0.85'%3E%3Cpath d='M-30,552 C265,455 545,862 985,758 C1225,698 1365,606 1480,545' stroke='%23FFB5E8' stroke-width='9'/%3E%3Cpath d='M755,-20 C985,42 1185,295 1490,386' stroke='%23FFB5E8' stroke-width='8'/%3E%3C/g%3E%3Cg fill='none'%3E%3Cpath d='M-30,552 C265,455 545,862 985,758 C1225,698 1365,606 1480,545' stroke='url(%23goldArc)' stroke-width='2.6'/%3E%3Cpath d='M755,-20 C985,42 1185,295 1490,386' stroke='url(%23goldArc)' stroke-width='2.2'/%3E%3C/g%3E%3C/svg%3E");
-        --bg-overlay: radial-gradient(800px circle at 50% 45%, rgba(16, 2, 26, 0.16) 0%, rgba(16, 2, 26, 0.36) 100%);
-        --glass-bg: linear-gradient(180deg, rgba(255, 255, 255, 0.16) 0%, rgba(168, 96, 248, 0.22) 50%, rgba(226, 152, 255, 0.16) 100%);
-        --glass-bg-focus: linear-gradient(180deg, rgba(255, 255, 255, 0.22) 0%, rgba(182, 114, 255, 0.30) 50%, rgba(235, 168, 255, 0.22) 100%);
-        --glass-border: rgba(232, 186, 255, 0.42);
+        --bg: #1B130E;
+        --bg-secondary: #241913;
+        --surface: rgba(41, 29, 22, 0.90);
+        --sidebar: #201610;
+        --sidebar-glass: rgba(31, 21, 15, 0.86);
+        --primary: #D4A373;
+        --primary-hover: #E0B68D;
+        --on-primary: #1B130E;
+        --border: rgba(212, 163, 115, 0.22);
+        --text: #F7EFE6;
+        --muted: #C2AF9D;
+        --selected: rgba(212, 163, 115, 0.20);
+        --circle-bg: rgba(212, 163, 115, 0.16);
+        --input-bg: rgba(26, 18, 13, 0.78);
+        --success: #6FCF97;
+        --error: #F28B82;
+        --warning: #F2C97D;
+        --info: #8BB8E8;
+        --shadow-sm: 0 4px 16px rgba(0, 0, 0, 0.30);
+        --shadow-md: 0 18px 42px rgba(0, 0, 0, 0.44);
+        --bg-gradient: linear-gradient(135deg, #17100B 0%, #241912 52%, #19110C 100%);
+        --bg-artwork: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1440 900' preserveAspectRatio='xMidYMid slice'%3E%3Cdefs%3E%3ClinearGradient id='wdBase' x1='0%25' y1='0%25' x2='100%25' y2='100%25'%3E%3Cstop offset='0%25' stop-color='%2318100B'/%3E%3Cstop offset='48%25' stop-color='%23251A13'/%3E%3Cstop offset='100%25' stop-color='%2317100C'/%3E%3C/linearGradient%3E%3CradialGradient id='wdGlow' cx='74%25' cy='26%25' r='55%25'%3E%3Cstop offset='0%25' stop-color='%23D4A373' stop-opacity='0.14'/%3E%3Cstop offset='100%25' stop-color='%23000000' stop-opacity='0'/%3E%3C/radialGradient%3E%3Cfilter id='wdLeaf' x='-20%25' y='-20%25' width='140%25' height='140%25'%3E%3CfeGaussianBlur stdDeviation='20'/%3E%3C/filter%3E%3C/defs%3E%3Crect width='1440' height='900' fill='url(%23wdBase)'/%3E%3Crect width='1440' height='900' fill='url(%23wdGlow)'/%3E%3Cg filter='url(%23wdLeaf)' fill='%23D4A373' fill-opacity='0.07'%3E%3Cpath d='M-40,30 Q90,90 190,40 Q120,145 -20,130 Z'/%3E%3Cpath d='M-20,170 Q130,180 260,95 Q185,235 0,255 Z'/%3E%3Cpath d='M-60,310 Q105,320 225,225 Q160,390 -30,415 Z'/%3E%3Cpath d='M20,445 Q175,420 285,335 Q215,495 40,545 Z'/%3E%3C/g%3E%3C/svg%3E");
+        --bg-overlay: radial-gradient(840px circle at 50% 45%, rgba(212, 163, 115, 0.04) 0%, rgba(0, 0, 0, 0.22) 100%);
+        --glass-bg: rgba(45, 32, 24, 0.78);
+        --glass-bg-focus: rgba(52, 37, 28, 0.92);
+        --glass-border: rgba(212, 163, 115, 0.28);
         --glass-shadow:
-            inset 0 2px 3px rgba(255, 232, 255, 0.34),
-            inset 0 -3px 6px rgba(96, 18, 146, 0.56),
-            inset 0 0 12px rgba(214, 142, 255, 0.18),
-            0 8px 22px -6px rgba(10, 0, 22, 0.62);
+            inset 0 1px 0 rgba(255, 236, 214, 0.08),
+            0 6px 18px rgba(0, 0, 0, 0.32);
         --glass-shadow-focus:
-            inset 0 2px 4px rgba(255, 238, 255, 0.42),
-            inset 0 -3px 7px rgba(108, 24, 162, 0.62),
-            0 0 0 3px rgba(192, 132, 252, 0.34),
-            0 10px 26px -6px rgba(10, 0, 22, 0.72);
-        --glass-active-bg: linear-gradient(180deg, rgba(255, 255, 255, 0.22) 0%, rgba(192, 132, 252, 0.42) 52%, rgba(154, 78, 228, 0.42) 100%);
-        --backdrop: rgba(16, 2, 24, 0.68);
-        --hero-a: rgba(94, 16, 128, 0.62);
-        --hero-b: rgba(54, 10, 78, 0.72);
-        --skeleton-a: rgba(74, 24, 102, 0.62);
-        --skeleton-b: rgba(106, 36, 138, 0.62);
+            0 0 0 3px rgba(212, 163, 115, 0.22),
+            0 8px 22px rgba(0, 0, 0, 0.42);
+        --glass-active-bg: linear-gradient(180deg, rgba(212, 163, 115, 0.28) 0%, rgba(168, 122, 82, 0.22) 100%);
+        --backdrop: rgba(12, 7, 4, 0.68);
+        --hero-a: #2E2018;
+        --hero-b: #3B281D;
+        --skeleton-a: #2B1F17;
+        --skeleton-b: #3A2A20;
         color-scheme: dark;
     }
 }
 
 /* DARK tokens: when user picked Dark in Profile */
 :root[data-theme="dark"] {
-    --bg: #220533;
-    --bg-secondary: #310847;
-    --surface: rgba(42, 12, 59, 0.80);
-    --sidebar: #260638;
-    --sidebar-glass: rgba(30, 7, 45, 0.76);
-    --primary: #C084FC;
-    --primary-hover: #D8B4FE;
-    --on-primary: #1E052D;
-    --border: rgba(224, 174, 255, 0.22);
-    --text: #FCF6FF;
-    --muted: #D7C0E6;
-    --selected: rgba(192, 132, 252, 0.26);
-    --success: #65D6A0;
-    --error: #FF8DA0;
-    --warning: #F5C878;
-    --info: #93C5FD;
-    --shadow-sm: 0 4px 18px rgba(10, 0, 20, 0.36);
-    --shadow-md: 0 14px 36px rgba(10, 0, 20, 0.48);
-    --bg-gradient: linear-gradient(135deg, #270438 0%, #5A0B73 48%, #220432 100%);
-    --bg-artwork: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1440 900' preserveAspectRatio='xMidYMid slice'%3E%3Cdefs%3E%3ClinearGradient id='dBase' x1='0%25' y1='0%25' x2='100%25' y2='100%25'%3E%3Cstop offset='0%25' stop-color='%23330447'/%3E%3Cstop offset='38%25' stop-color='%236A0B7D'/%3E%3Cstop offset='68%25' stop-color='%234A0661'/%3E%3Cstop offset='100%25' stop-color='%23230330'/%3E%3C/linearGradient%3E%3CradialGradient id='dGlow1' cx='26%25' cy='34%25' r='44%25'%3E%3Cstop offset='0%25' stop-color='%23B9139E' stop-opacity='0.65'/%3E%3Cstop offset='60%25' stop-color='%237A0D82' stop-opacity='0.24'/%3E%3Cstop offset='100%25' stop-color='%23000000' stop-opacity='0'/%3E%3C/radialGradient%3E%3CradialGradient id='dGlow2' cx='72%25' cy='82%25' r='36%25'%3E%3Cstop offset='0%25' stop-color='%23D626B8' stop-opacity='0.48'/%3E%3Cstop offset='100%25' stop-color='%23000000' stop-opacity='0'/%3E%3C/radialGradient%3E%3ClinearGradient id='goldArc' x1='0%25' y1='0%25' x2='100%25' y2='100%25'%3E%3Cstop offset='0%25' stop-color='%23FF9EE5' stop-opacity='0'/%3E%3Cstop offset='32%25' stop-color='%23FFDDC9' stop-opacity='0.95'/%3E%3Cstop offset='56%25' stop-color='%23FFF0E2' stop-opacity='1'/%3E%3Cstop offset='82%25' stop-color='%23E38CE5' stop-opacity='0.7'/%3E%3Cstop offset='100%25' stop-color='%23FF9EE5' stop-opacity='0'/%3E%3C/linearGradient%3E%3ClinearGradient id='beam' x1='0%25' y1='0%25' x2='100%25' y2='100%25'%3E%3Cstop offset='0%25' stop-color='%23FF45C6' stop-opacity='0.34'/%3E%3Cstop offset='50%25' stop-color='%23D918AE' stop-opacity='0.06'/%3E%3Cstop offset='100%25' stop-color='%23000000' stop-opacity='0'/%3E%3C/linearGradient%3E%3Cfilter id='fg'%3E%3CfeGaussianBlur stdDeviation='10'/%3E%3C/filter%3E%3Cfilter id='fgSoft'%3E%3CfeGaussianBlur stdDeviation='26'/%3E%3C/filter%3E%3C/defs%3E%3Crect width='1440' height='900' fill='url(%23dBase)'/%3E%3Crect width='1440' height='900' fill='url(%23dGlow1)'/%3E%3Crect width='1440' height='900' fill='url(%23dGlow2)'/%3E%3Cg filter='url(%23fgSoft)' opacity='0.72'%3E%3Cpolygon points='-60,0 260,0 640,900 180,900' fill='url(%23beam)'/%3E%3Cpolygon points='120,0 320,0 860,900 560,900' fill='url(%23beam)'/%3E%3Cpolygon points='580,0 740,0 1180,900 940,900' fill='url(%23beam)' opacity='0.5'/%3E%3C/g%3E%3Cg fill='none' stroke='%23E37DF0' stroke-opacity='0.22' stroke-width='1.1'%3E%3Cpath d='M-40,560 C260,460 540,860 980,760 C1220,700 1360,610 1480,550'/%3E%3Cpath d='M-40,578 C270,485 550,872 990,775 C1225,718 1365,628 1480,572'/%3E%3Cpath d='M-40,596 C280,510 560,884 1000,790 C1230,736 1370,646 1480,594'/%3E%3Cpath d='M-40,614 C290,535 570,896 1010,805 C1235,754 1375,664 1480,616'/%3E%3Cpath d='M-40,632 C300,560 580,908 1020,820 C1240,772 1380,682 1480,638'/%3E%3Cpath d='M-40,650 C310,585 590,920 1030,835 C1245,790 1385,700 1480,660'/%3E%3Cpath d='M-40,668 C320,610 600,932 1040,850 C1250,808 1390,718 1480,682'/%3E%3Cpath d='M-40,686 C330,635 610,944 1050,865 C1255,826 1395,736 1480,704'/%3E%3Cpath d='M740,-20 C980,40 1180,290 1490,380'/%3E%3Cpath d='M770,-20 C1000,32 1200,268 1490,356'/%3E%3Cpath d='M800,-20 C1020,24 1220,246 1490,332'/%3E%3Cpath d='M830,-20 C1040,16 1240,224 1490,308'/%3E%3Cpath d='M860,-20 C1060,8 1260,202 1490,284'/%3E%3Cpath d='M890,-20 C1080,0 1280,180 1490,260'/%3E%3Cpath d='M920,-20 C1100,-8 1300,158 1490,236'/%3E%3C/g%3E%3Cg fill='none' filter='url(%23fg)' opacity='0.85'%3E%3Cpath d='M-30,552 C265,455 545,862 985,758 C1225,698 1365,606 1480,545' stroke='%23FFB5E8' stroke-width='9'/%3E%3Cpath d='M755,-20 C985,42 1185,295 1490,386' stroke='%23FFB5E8' stroke-width='8'/%3E%3C/g%3E%3Cg fill='none'%3E%3Cpath d='M-30,552 C265,455 545,862 985,758 C1225,698 1365,606 1480,545' stroke='url(%23goldArc)' stroke-width='2.6'/%3E%3Cpath d='M755,-20 C985,42 1185,295 1490,386' stroke='url(%23goldArc)' stroke-width='2.2'/%3E%3C/g%3E%3C/svg%3E");
-    --bg-overlay: radial-gradient(800px circle at 50% 45%, rgba(16, 2, 26, 0.16) 0%, rgba(16, 2, 26, 0.36) 100%);
-    --glass-bg: linear-gradient(180deg, rgba(255, 255, 255, 0.16) 0%, rgba(168, 96, 248, 0.22) 50%, rgba(226, 152, 255, 0.16) 100%);
-    --glass-bg-focus: linear-gradient(180deg, rgba(255, 255, 255, 0.22) 0%, rgba(182, 114, 255, 0.30) 50%, rgba(235, 168, 255, 0.22) 100%);
-    --glass-border: rgba(232, 186, 255, 0.42);
+    --bg: #1B130E;
+    --bg-secondary: #241913;
+    --surface: rgba(41, 29, 22, 0.90);
+    --sidebar: #201610;
+    --sidebar-glass: rgba(31, 21, 15, 0.86);
+    --primary: #D4A373;
+    --primary-hover: #E0B68D;
+    --on-primary: #1B130E;
+    --border: rgba(212, 163, 115, 0.22);
+    --text: #F7EFE6;
+    --muted: #C2AF9D;
+    --selected: rgba(212, 163, 115, 0.20);
+    --circle-bg: rgba(212, 163, 115, 0.16);
+    --input-bg: rgba(26, 18, 13, 0.78);
+    --success: #6FCF97;
+    --error: #F28B82;
+    --warning: #F2C97D;
+    --info: #8BB8E8;
+    --shadow-sm: 0 4px 16px rgba(0, 0, 0, 0.30);
+    --shadow-md: 0 18px 42px rgba(0, 0, 0, 0.44);
+    --bg-gradient: linear-gradient(135deg, #17100B 0%, #241912 52%, #19110C 100%);
+    --bg-artwork: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1440 900' preserveAspectRatio='xMidYMid slice'%3E%3Cdefs%3E%3ClinearGradient id='wdBase' x1='0%25' y1='0%25' x2='100%25' y2='100%25'%3E%3Cstop offset='0%25' stop-color='%2318100B'/%3E%3Cstop offset='48%25' stop-color='%23251A13'/%3E%3Cstop offset='100%25' stop-color='%2317100C'/%3E%3C/linearGradient%3E%3CradialGradient id='wdGlow' cx='74%25' cy='26%25' r='55%25'%3E%3Cstop offset='0%25' stop-color='%23D4A373' stop-opacity='0.14'/%3E%3Cstop offset='100%25' stop-color='%23000000' stop-opacity='0'/%3E%3C/radialGradient%3E%3Cfilter id='wdLeaf' x='-20%25' y='-20%25' width='140%25' height='140%25'%3E%3CfeGaussianBlur stdDeviation='20'/%3E%3C/filter%3E%3C/defs%3E%3Crect width='1440' height='900' fill='url(%23wdBase)'/%3E%3Crect width='1440' height='900' fill='url(%23wdGlow)'/%3E%3Cg filter='url(%23wdLeaf)' fill='%23D4A373' fill-opacity='0.07'%3E%3Cpath d='M-40,30 Q90,90 190,40 Q120,145 -20,130 Z'/%3E%3Cpath d='M-20,170 Q130,180 260,95 Q185,235 0,255 Z'/%3E%3Cpath d='M-60,310 Q105,320 225,225 Q160,390 -30,415 Z'/%3E%3Cpath d='M20,445 Q175,420 285,335 Q215,495 40,545 Z'/%3E%3C/g%3E%3C/svg%3E");
+    --bg-overlay: radial-gradient(840px circle at 50% 45%, rgba(212, 163, 115, 0.04) 0%, rgba(0, 0, 0, 0.22) 100%);
+    --glass-bg: rgba(45, 32, 24, 0.78);
+    --glass-bg-focus: rgba(52, 37, 28, 0.92);
+    --glass-border: rgba(212, 163, 115, 0.28);
     --glass-shadow:
-        inset 0 2px 3px rgba(255, 232, 255, 0.34),
-        inset 0 -3px 6px rgba(96, 18, 146, 0.56),
-        inset 0 0 12px rgba(214, 142, 255, 0.18),
-        0 8px 22px -6px rgba(10, 0, 22, 0.62);
+        inset 0 1px 0 rgba(255, 236, 214, 0.08),
+        0 6px 18px rgba(0, 0, 0, 0.32);
     --glass-shadow-focus:
-        inset 0 2px 4px rgba(255, 238, 255, 0.42),
-        inset 0 -3px 7px rgba(108, 24, 162, 0.62),
-        0 0 0 3px rgba(192, 132, 252, 0.34),
-        0 10px 26px -6px rgba(10, 0, 22, 0.72);
-    --glass-active-bg: linear-gradient(180deg, rgba(255, 255, 255, 0.22) 0%, rgba(192, 132, 252, 0.42) 52%, rgba(154, 78, 228, 0.42) 100%);
-    --backdrop: rgba(16, 2, 24, 0.68);
-    --hero-a: rgba(94, 16, 128, 0.62);
-    --hero-b: rgba(54, 10, 78, 0.72);
-    --skeleton-a: rgba(74, 24, 102, 0.62);
-    --skeleton-b: rgba(106, 36, 138, 0.62);
+        0 0 0 3px rgba(212, 163, 115, 0.22),
+        0 8px 22px rgba(0, 0, 0, 0.42);
+    --glass-active-bg: linear-gradient(180deg, rgba(212, 163, 115, 0.28) 0%, rgba(168, 122, 82, 0.22) 100%);
+    --backdrop: rgba(12, 7, 4, 0.68);
+    --hero-a: #2E2018;
+    --hero-b: #3B281D;
+    --skeleton-a: #2B1F17;
+    --skeleton-b: #3A2A20;
     color-scheme: dark;
 }

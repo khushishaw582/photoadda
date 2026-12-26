@@ -41,10 +41,10 @@ export function uploadPage() {
       <div class="dropzone" id="dropzone" role="button" tabindex="0" aria-label="Drag and drop photos here or click to browse">
         <svg class="dropzone-accent" viewBox="0 0 80 80" aria-hidden="true">
           <g transform="rotate(10 42 40)">
-            <rect x="18" y="14" width="48" height="44" rx="8" fill="#FFFFFF" stroke="#E9E2F2" stroke-width="2" />
-            <rect x="23" y="19" width="38" height="28" rx="4" fill="#D7C2FF" />
-            <circle cx="34" cy="29" r="4" fill="#FFF4D6" />
-            <path d="M23 41 L35 30 L45 39 L53 33 L61 42 L61 47 L23 47 Z" fill="#7651B5" opacity="0.8" />
+            <rect x="18" y="14" width="48" height="44" rx="8" fill="#FFFBF7" stroke="#E0D0C0" stroke-width="2" />
+            <rect x="23" y="19" width="38" height="28" rx="4" fill="#EAD6C2" />
+            <circle cx="34" cy="29" r="4" fill="#FFF4E3" />
+            <path d="M23 41 L35 30 L45 39 L53 33 L61 42 L61 47 L23 47 Z" fill="#7B4B2A" opacity="0.82" />
           </g>
         </svg>
         <div class="dropzone-icon">

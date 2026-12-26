@@ -1,6 +1,6 @@
 # Architecture
 
-**Last updated:** 2026-12-21 | **Status:** Early modular client-side prototype (backend schema SQL not yet in repo; planned AI/feed features not yet built)
+**Last updated:** 2026-12-26 | **Status:** Early modular client-side prototype (backend schema SQL documented; planned AI/feed features not yet built)
 
 This document separates the **actual implemented architecture** from the **planned target architecture**.
 
@@ -21,11 +21,13 @@ PhotoAdda is a static, zero-build, hash-routed Single Page Application (SPA) bui
 |  - js/state.js     (currentUser, flash)               |
 |  - js/config.js    (exported Supabase public config)  |
 |  - js/services/    (supabase, auth, groups, storage)  |
-|  - js/pages/       (auth, feed, upload, groups,       |
+|  - js/pages/       (auth, feed, my-photos, shared,    |
+|                     find, favorites, trash, storage,  |
+|                     upload, groups, create-event,     |
 |                     group, profile)                   |
 |  - js/utils/       (dom, image, invite, nav-tooltip)  |
 |  - manifest.json   (standalone PWA metadata)          |
-|  - sw.js           (photoadda-v22, no-store net-1st)  |
+|  - sw.js           (photoadda-v29, no-store net-1st)  |
 +---------------------------+---------------------------+
                             |
             HTTPS (Supabase JS SDK v2 CDN)
@@ -42,7 +44,9 @@ PhotoAdda is a static, zero-build, hash-routed Single Page Application (SPA) bui
 |                      created_by, created_at),         |
 |              group_members (group_id, user_id, role), |
 |              photos (id, group_id*, uploader_id,      |
-|                      file_path, taken_at, created_at) |
+|                      file_path, taken_at, created_at, |
+|                      deleted_at),                     |
+|              favorites (user_id, photo_id, created_at)|
 |  - Storage: private "photos" (10MB, jpg/png/webp)     |
 |             private "avatars" (no size/MIME limit yet)|
 |  - RPCs/FNs: handle_new_user, is_member,              |
@@ -55,28 +59,35 @@ PhotoAdda is a static, zero-build, hash-routed Single Page Application (SPA) bui
 
 | Path | Responsibility |
 |---|---|
-| `index.html` | Metadata (`manifest.json`, `theme-color`, icons), synchronous theme preload script, static `<nav class="nav">` (PhotoAdda logo mark, inline SVG nav icons, `aria-label`, `<span class="nav-label">`, desktop Storage card `#nav-storage`), `<main id="view">`, CSS load order (`tokens.css` → `base.css` → `components.css`), CDN scripts (`@supabase/supabase-js@2`, `qrcode-generator@1.4.4`), `<script type="module" src="js/main.js">`, and `sw.js` registration (`{ updateViaCache: "none" }`). |
+| `index.html` | Metadata (`manifest.json`, `theme-color`, icons, Google Fonts `Playfair Display` + `DM Sans`), synchronous theme preload script, static `<nav class="nav">` (official continuous-line PhotoAdda camera logo + tagline, inline SVG nav icons, `aria-label`, `<span class="nav-label">`, desktop Storage card `#nav-storage`), `<main id="view">`, CSS load order (`tokens.css` → `base.css` → `components.css`), CDN scripts (`@supabase/supabase-js@2`, `qrcode-generator@1.4.4`), `<script type="module" src="js/main.js">`, and `sw.js` registration (`{ updateViaCache: "none" }`). |
 | `manifest.json` | Standalone PWA identity (`PhotoAdda`), `start_url: "./index.html"`, `scope: "./"`, theme/bg colors, `192x192` & `512x512` PNG icons. |
-| `sw.js` | Precaches local static startup `FILES` into `photoadda-v22` on `install` (`skipWaiting`, fetching each file with `{ cache: "no-store" }`), deletes old caches and calls `clients.claim()` on `activate`, serves `GET` requests network-first (`{ cache: "no-store" }`) with precache fallback offline. |
-| `css/tokens.css` | Matching Light (pearl lavender) & Dark (royal violet/magenta) silk-wave + glowing-arc CSS tokens (`--bg-artwork`, `--bg-overlay`, `--glass-*` liquid-glass bar tokens, `--surface`, `--sidebar-glass`, `--backdrop`, `--hero-*`, `--skeleton-*`) for light (default), system dark, and forced dark. |
-| `css/base.css` | Reset, `html`/`body` fixed inline-SVG artwork layers (`body::before`/`body::after`, `isolation: isolate`, `z-index: -1`, `pointer-events: none`), frosted `.nav` with glossy active nav pill (`--glass-active-bg`, `z-index: 20`), `main`, typography defaults, nav icon rules, and `.nav-tip` tooltip. |
+| `sw.js` | Precaches local static startup `FILES` into `photoadda-v29` on `install` (`skipWaiting`, fetching each file with `{ cache: "no-store" }`), deletes old caches and calls `clients.claim()` on `activate`, serves `GET` requests network-first (`{ cache: "no-store" }`) with precache fallback offline. |
+| `css/tokens.css` | Warm Cream & Espresso Editorial design tokens (`--font-display: Playfair Display`, `--font-body: DM Sans`, sunlit linen & dappled leaf-shadow SVG `--bg-artwork`, `--circle-bg`, `--input-bg`, `--glass-*`, `--surface`, `--sidebar-glass`, `--backdrop`, `--hero-*`, `--skeleton-*`) for light, system dark, and forced dark. |
+| `css/base.css` | Reset, global typography (`Playfair Display` headings/logo + `DM Sans` body/forms), `html`/`body` fixed inline-SVG leaf-shadow layers (`body::before`/`body::after`, `isolation: isolate`, `z-index: -1`, `pointer-events: none`), frosted `.nav` with active pill (`--glass-active-bg`, `z-index: 20`), `main`, `main.no-nav` full-bleed auth reset, nav icon rules, and `.nav-tip` tooltip. |
 | `css/components.css` | `.grid` & `.photo`, `.auth` forms, `.error`/`.ok`, `.card`, `.row`, `.group-item`/`.actions`, `.qr-box`, `.back`, `.group-link`, `label.btn`, `.grid img`, Home (`.home*`, `.recent-groups`, `.gallery-*`, `.masonry`, `.photo-tile`, `.photo-list`, `.skeleton`, `.empty-state`), Upload (`.upload-*`, `.dropzone`), Groups & modals (`.groups-*`, `.group-card*`, `.group-menu*`, `.modal-*`, `.qr-modal-*`), Group Details & lightbox (`.gd-*`, `.lightbox-*`), and Profile & avatar cropper (`.pf-*`, `.avatar-img`, `.crop-*`). |
 | `js/config.js` | Exports `SUPABASE_URL` and `SUPABASE_KEY` (publishable key). |
 | `js/state.js` | Holds shared mutable runtime state (`currentUser`, `myProfile` signed-avatar cache, one-time `flash`). |
-| `js/main.js` | Entry point: calls `initNavTooltip()`, registers `hashchange` → `render()`, invokes initial `render()`. |
-| `js/router.js` | Calls `getSession()`, parses hash (`route`, `param`), handles `#/join/CODE` `pendingJoin` auto-join, enforces auth redirect guard, resolves `activeRoute`, renders page HTML, updates nav visibility & active link (`group` highlights `groups`), and calls page setup functions (`setupFeed`, `setupUpload`, `setupProfile`, `setupGroups`, `setupGroup`). |
+| `js/main.js` | Entry point: calls `initNavTooltip()`, listens for `PASSWORD_RECOVERY` auth event (routes to `#/profile`), registers `hashchange` → `render()`, invokes initial `render()`. |
+| `js/router.js` | Calls `getSession()`, parses hash (`route`, `param`), handles `#/join/CODE` `pendingJoin` auto-join, enforces auth redirect guard, resolves `activeRoute`, renders page HTML, updates nav visibility & active link (`group` / `create-event` highlight `groups`), and calls page setup functions. |
 | `js/services/supabase.js` | Creates and exports the single `db` client from `window.supabase.createClient`. |
-| `js/services/auth.js` | Wraps `getSession`, `signIn`, `signUp`, `signOut` (clears `state.myProfile`), `getProfileName`, `getProfile` (`name, avatar_path`), `updateProfileName`, `updateAvatarPath`, `uploadAvatar`, `removeAvatarFile`, `getAvatarSignedUrl`, `getAvatarSignedUrls` (private `avatars` bucket), `setMyProfileCache`, `getMyProfileCached`, and `updatePassword`. |
-| `js/services/groups.js` | Wraps `listMyGroups`, `getGroup` (`id, name, invite_code`), `listGroupMembersByGroupIds`, `listGroupMembers`, `getProfilesByIds` (`id, name, avatar_path`), `createGroup` RPC, and `joinGroup` RPC. |
-| `js/services/storage.js` | Wraps `listGroupPhotos` (`id, file_path, uploader_id, taken_at, created_at`), `listRecentPhotos(limit = 100)`, `countMyPhotos(userId)`, `createSignedUrls`, `uploadPhoto`, `insertPhotoRecord`, `removePhoto`, and `deletePhotoRecord`. |
-| `js/pages/auth.js` | `loginPage()`, `signupPage()`, `setupAuthForm(route)` (with `pendingJoin` prompt). |
-| `js/pages/feed.js` | Redesigned Home / Photos page: search bar + profile avatar initials header, welcome hero with decorative vector polaroid art & CTAs, Recent Groups cards (real covers & photo counts), `All Photos` / `My Uploads` / `Groups` filter tabs + group chips, `Newest` / `Oldest` sort, Masonry / List view toggle, hover actions (group pill + open full photo), loading skeletons, empty states, and updates sidebar `#nav-storage-text` with real loaded photo count. |
+| `js/services/auth.js` | Wraps `getSession`, `signIn`, `signUp`, `signOut` (clears `state.myProfile`), `resetPassword`, `isGoogleAuthEnabled`, `signInWithGoogle`, `onAuthStateChange`, `getProfileName`, `getProfile` (`name, avatar_path`), `updateProfileName`, `updateAvatarPath`, `uploadAvatar`, `removeAvatarFile`, `getAvatarSignedUrl`, `getAvatarSignedUrls` (private `avatars` bucket), `setMyProfileCache`, `getMyProfileCached`, and `updatePassword`. |
+| `js/services/groups.js` | Wraps `listMyGroups` (includes `created_by, created_at`), `getGroup` (`id, name, invite_code`), `listGroupMembersByGroupIds`, `listGroupMembers`, `getProfilesByIds` (`id, name, avatar_path`), `createGroup` RPC, `joinGroup` RPC, and `updateGroupDetails` (optional event metadata). |
+| `js/services/storage.js` | Wraps `listGroupPhotos`, `listRecentPhotos`, `listMyPhotos`, `countMyPhotos`, `createSignedUrls`, `uploadPhoto`, `insertPhotoRecord`, `removePhoto`, `deletePhotoRecord`, plus optional Favorites (`listFavoritePhotos`, `addFavorite`, `removeFavorite`) and Trash (`listTrashedPhotos`, `restorePhoto`, `softDeletePhoto`) helpers. |
+| `js/pages/auth.js` | Warm Editorial split-layout (desktop) / stacked (mobile) `loginPage()`, `signupPage()`, `setupAuthForm(route)`: minimalist line-art camera logo, `— PhotoAdda —` wordmark, tagline, icon inputs, password show/hide eye toggles, Remember me (`localStorage.rememberedEmail`), Forgot Password modal (`resetPassword`), Continue with Google (`signInWithGoogle`), inline field validation (`novalidate`, min 8 chars on signup, confirm match), and `pendingJoin` notice. |
+| `js/pages/feed.js` | Warm Editorial Main Dashboard (`feedPage()`, `setupFeed()`): personalized time-of-day greeting + search bar + real avatar, stats row (`Total Events`, `Total Photos`, `My Memories`) + `+ Create New Event` modal (`createGroup` RPC), `Find My Photos` banner with polaroid art, `Recent Events` grid (+ dashed Create card), `Recently Uploaded Photos` strip (5 thumbs + `+N` overflow), `Shared Albums` (real joined/multi-member groups with creator name), mobile Storage card, and full filterable/sortable Masonry/List gallery (`All Photos` / `My Memories` / `Events`). |
+| `js/pages/my-photos.js` | Dedicated My Photos page (`myPhotosPage()`, `setupMyPhotos()`): real photos uploaded by the current user (`listMyPhotos`), search by event name, `Newest`/`Oldest` sort, Grid/List toggle, empty state → Upload. |
+| `js/pages/shared.js` | Dedicated Shared Albums page (`sharedPage()`, `setupShared()`): real joined / multi-member events with creator name, unique member count, photo count, cover thumbnails, and search. |
+| `js/pages/find.js` | Dedicated Find My Photos page (`findPage()`, `setupFind()`): search & filter across events, uploaders, date range (`Today` / `7d` / `30d`), and sort (AI face matching noted as future phase). |
+| `js/pages/favorites.js` | Dedicated Favorites page (`favoritesPage()`, `setupFavorites()`): real `public.favorites` list with signed URLs, trashed-photo filtering, and remove toggle. |
+| `js/pages/trash.js` | Dedicated Trash page (`trashPage()`, `setupTrash()`): soft-deleted photos (`photos.deleted_at`) with Restore & permanent delete. |
+| `js/pages/storage.js` | Dedicated Storage page (`storagePage()`, `setupStorage()`): real upload/event counts and verified private bucket limits (`photos`: 10 MB, JPEG/PNG/WEBP; `avatars`: 512×512 JPEG). |
 | `js/pages/upload.js` | Redesigned Upload Photos page (`uploadPage()`, `setupUpload()`): search header + avatar initials, drag-and-drop card with vector cloud illustration & honest format note, destination selector (real user groups; `My Photos (Personal)` disabled until nullable `group_id` / Storage RLS confirmed), selected files thumbnail queue with size/status/progress bar/remove/individual retry, sequential real Supabase Storage upload (`compress()` → `uploadPhoto` → `insertPhotoRecord` with orphan cleanup on DB error), and summary banner linking to `#/group/<id>`. |
+| `js/pages/create-event.js` | Dedicated Create New Event screen (`#/create-event`): 6 category tiles (`Wedding`, `Birthday`, `College Fest`, `Trip`, `Party`, `Other Events`), event name/description/privacy, drag-and-drop cover image (`compress()` → private `photos` bucket), custom interactive calendar date picker sheet, mobile category sheet + 2-step flow, real `createGroup()` RPC + best-effort `updateGroupDetails()`, and **Event Created!** celebration screen with real invitation link, copy, Web Share, and client-side QR code. |
 | `js/pages/groups.js` | Clean modern Groups page (`groupsPage()`, `setupGroups()`): title header with horizontal `Create Group` / `Join with Code` buttons, `"Search your groups..."` input, underline `My Groups` (`admin`) / `Joined` (`non-admin`) tabs, 3/2/1-column equal-height cards with 16:9 signed cover photos (or flat lavender placeholder), role badge, **unique member count** (`listGroupMembersByGroupIds`, deduplicated via `Set`) · photo count, elevated `•••` menu (`Open Group`, `Show QR Code`, `Copy Invite Link`, `Upload Photos`), Create/Join/QR modals, and `state.flash` banner. |
 | `js/pages/group.js` | Redesigned Group Details page (`groupPage()`, `setupGroup(groupId)`): breadcrumb + avatar header, large cover banner (newest signed photo, `Private`, member/photo counts, real initials avatar stack, Invite button, `•••` menu), 4 tabs (`Photos`, `Members`, `About`, admin-only `Settings`), `Add Photos` real upload workflow (compress + private bucket + orphan cleanup), Masonry/List photo gallery with filter/sort, Photo Viewer lightbox (uploader, date, Open, Download, authorized Remove), Members list (`profiles` lookup by IDs, no FK join required), and About/Settings cards. |
-| `js/pages/profile.js` | Redesigned Profile page (`profilePage()`, `setupProfile()`): summary card with WhatsApp-style avatar (camera badge, action menu: View/Take/Choose/Remove Photo, circular drag+zoom crop modal outputting `512×512` JPEG, full-size viewer modal, graceful `42703` fallback if `profiles.avatar_path` is not yet created), display name, email, real stats (`Your Uploads`, `Groups`, `Private` bucket), `Edit Profile` modal (`updateProfileName`), 4 tabs (`Account` with Profile Picture action, `Storage`, `Preferences` System/Light/Dark cards, `Security` with verification/last sign-in + `Change Password` modal), and Quick Actions (`Change Password`, `Log Out`). *(No fake GB quotas, paid plan card, or data export.)* |
-| `js/utils/dom.js` | `say(el, text, ok)` message helper and `renderAvatar(el, url, initials, alt)` avatar/initials renderer. |
-| `js/utils/image.js` | `compress(file)` canvas JPEG compressor (max 1600px, quality 0.8) and `cropAvatar(img, opts)` square-to-JPEG avatar cropper (`512×512`, quality 0.85). |
+| `js/pages/profile.js` | Profile & Settings (`#/profile`): desktop 2-column / mobile drill-down navigation (**Profile**, **Account Settings** with Full Name, Email, Verification, Change Password, real Last Sign In & browser Device, **Preferences** with quick Dark/Light switch + System/Light/Dark cards, **About PhotoAdda** with real counts), WhatsApp-style avatar menu + enhanced **360° Photo Editor** (`cropAvatar` + rule-of-thirds grid, `0°–360°` rotation & ±90°, Brightness/Contrast/Saturation, Zoom/pan, 6 real canvas Filters, Reset), and **Logout?** confirmation modal. |
+| `js/utils/dom.js` | `say(el, text, ok)`, `renderAvatar(el, url, initials, alt)`, and `createFavButton`/`setFavButtonState` pure DOM helpers. |
+| `js/utils/image.js` | `compress(file)` (max 1600px JPEG 80%), `AVATAR_FILTERS`, `buildAvatarFilter`, and `cropAvatar(img, opts)` (360° rotation, Brightness/Contrast/Saturation, Filters, Zoom/pan → `512×512` JPEG). |
 | `js/utils/invite.js` | `safeDecode(param)`, `pendingJoin` localStorage helpers, `buildInviteLink(inviteCode)`. |
 | `js/utils/nav-tooltip.js` | `initNavTooltip()` 1-second long-press tooltip for nav icons. |
 | `supabase/schema.sql` | Verified live snapshot of Supabase tables, constraints, `handle_new_user` trigger, RPCs (`is_member`, `create_group`, `join_group`), private `photos`/`avatars` buckets, RLS policies, and security audit notes. |
@@ -92,28 +103,28 @@ PhotoAdda is a static, zero-build, hash-routed Single Page Application (SPA) bui
 7. Resolves `activeRoute = pages[route] ? route : "feed"`, injects template into `#view`, toggles `.hidden`/`.no-nav`, highlights active nav link (`group` → `groups`), and calls the page setup handler.
 8. Pages call `services/*` for Supabase I/O and `utils/*` for pure helpers (`say`, `compress`, invite links).
 
-### 1.3 Theme Token System (Silk Waves & Glowing Arcs + Glass Pills)
+### 1.3 Theme & Typography Token System (Warm Cream & Espresso Editorial)
 
-Defined in `css/tokens.css` using zero-dependency inline SVG `data:image/svg+xml` artwork (`--bg-artwork`) + centralized liquid-glass bar tokens (`--glass-*`):
+Defined in `css/tokens.css` with Google Fonts (`Playfair Display` headings/logo + `DM Sans` UI/body, loaded in `index.html` with graceful serif/sans fallbacks offline) and inline-SVG dappled leaf-shadow artwork (`--bg-artwork`):
 
 | Token | Light | Dark |
 |---|---|---|
-| `--bg` | `#FBF7FF` | `#220533` |
-| `--bg-secondary` / `--sidebar` | `#F2E8FC` / `#F4ECFD` | `#310847` / `#260638` |
-| `--surface` | `rgba(255, 255, 255, 0.80)` | `rgba(42, 12, 59, 0.80)` |
-| `--primary` | `#7950B5` | `#C084FC` |
-| `--primary-hover` | `#6741A0` | `#D8B4FE` |
-| `--on-primary` | `#FFFFFF` | `#1E052D` |
-| `--border` | `rgba(146, 102, 214, 0.24)` | `rgba(224, 174, 255, 0.22)` |
-| `--text` | `#2A1940` | `#FCF6FF` |
-| `--muted` | `#6C5A86` | `#D7C0E6` |
-| `--selected` | `#E9DDF9` | `rgba(192, 132, 252, 0.26)` |
+| `--bg` | `#F3E6DA` | `#1B130E` |
+| `--bg-secondary` / `--sidebar` | `#ECDEC9` / `#EFE2D4` | `#241913` / `#201610` |
+| `--surface` | `rgba(251, 246, 240, 0.94)` | `rgba(41, 29, 22, 0.90)` |
+| `--primary` | `#7B4B2A` | `#D4A373` |
+| `--primary-hover` | `#643B1F` | `#E0B68D` |
+| `--on-primary` | `#FFFBF7` | `#1B130E` |
+| `--border` | `#E0D0C0` | `rgba(212, 163, 115, 0.22)` |
+| `--text` | `#3A2215` | `#F7EFE6` |
+| `--muted` | `#756154` | `#C2AF9D` |
+| `--selected` | `#ECE0D2` | `rgba(212, 163, 115, 0.20)` |
 
-Global tokens (`--bg-artwork`, `--bg-overlay`, `--glass-bg`, `--glass-border`, `--glass-shadow`, `--glass-active-bg`, `--sidebar-glass`, `--backdrop`) power both theme backgrounds, search/sort/tab/upload-destination/view-toggle glossy pill bars, active nav pill, and modal overlays consistently across every route.
+Global tokens (`--font-display`, `--font-body`, `--bg-artwork`, `--bg-overlay`, `--circle-bg`, `--input-bg`, `--glass-*`, `--sidebar-glass`, `--backdrop`) keep every screen, modal, and control bar synchronized across Light, Dark, and System themes.
 
 ### 1.4 Service Worker Cache Policy
 
-- Current version: `const CACHE = "photoadda-v22";` (bumped to give Light theme the matching silk-wave + glowing-arc SVG artwork).
+- Current version: `const CACHE = "photoadda-v29";` (bumped for Profile & Settings redesign and 360° photo editor with adjustments & filters).
 - Precache `FILES` lists every local file loaded at startup (HTML, manifest, 3 CSS files, all 16 JS modules, 2 icons).
 - Network-first (`fetch(e.request, { cache: "no-store" })`), falling back to `caches.match(e.request)` when offline.
 - **No dynamic caching:** Private photos, signed URLs, and authenticated Supabase responses are never written to the cache.
@@ -133,7 +144,7 @@ Global tokens (`--bg-artwork`, `--bg-overlay`, `--glass-bg`, `--glass-border`, `
 - Long-press tooltip also triggers on desktop mouse click-and-hold where labels are visible.
 - `crypto.randomUUID()` requires a secure context (`localhost` or HTTPS; fails on plain `http://<LAN-IP>`).
 - No thumbnails, upload retry queue, in-app photo viewer, or delete/download actions yet.
-- Static `<meta name="theme-color" content="#7950B5">` (light mode only).
+- Static `<meta name="theme-color" content="#7B4B2A">` (light mode only).
 - `localStorage.pendingJoin` is not cleared on explicit logout.
 - CSS preserves the existing duplicate `.group-item` rule and split `.nav a` rules (exact 1:1 refactor).
 

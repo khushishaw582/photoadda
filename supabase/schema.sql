@@ -40,7 +40,15 @@ CREATE TABLE IF NOT EXISTS public.photos (
   uploader_id uuid        REFERENCES public.profiles(id),
   file_path   text        NOT NULL,
   taken_at    timestamptz,
-  created_at  timestamptz DEFAULT now()
+  created_at  timestamptz DEFAULT now(),
+  deleted_at  timestamptz
+);
+
+CREATE TABLE IF NOT EXISTS public.favorites (
+  user_id    uuid        NOT NULL REFERENCES public.profiles(id) ON DELETE CASCADE,
+  photo_id   uuid        NOT NULL REFERENCES public.photos(id) ON DELETE CASCADE,
+  created_at timestamptz DEFAULT now(),
+  PRIMARY KEY (user_id, photo_id)
 );
 
 -- -----------------------------------------------------------------------------
@@ -51,6 +59,7 @@ ALTER TABLE public.profiles      ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.groups        ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.group_members ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.photos        ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.favorites     ENABLE ROW LEVEL SECURITY;
 
 -- -----------------------------------------------------------------------------
 -- 3. FUNCTIONS & RPCs (SECURITY DEFINER with fixed search_path)
@@ -166,10 +175,32 @@ CREATE POLICY "photos insert"
   TO authenticated
   WITH CHECK (is_member(group_id) AND (uploader_id = auth.uid()));
 
+CREATE POLICY "photos update own"
+  ON public.photos FOR UPDATE
+  TO authenticated
+  USING (uploader_id = auth.uid())
+  WITH CHECK (uploader_id = auth.uid());
+
 CREATE POLICY "photos delete own"
   ON public.photos FOR DELETE
   TO authenticated
   USING (uploader_id = auth.uid());
+
+-- favorites (added 2026-12-24)
+CREATE POLICY "favorites read own"
+  ON public.favorites FOR SELECT
+  TO authenticated
+  USING (user_id = auth.uid());
+
+CREATE POLICY "favorites insert own"
+  ON public.favorites FOR INSERT
+  TO authenticated
+  WITH CHECK (user_id = auth.uid());
+
+CREATE POLICY "favorites delete own"
+  ON public.favorites FOR DELETE
+  TO authenticated
+  USING (user_id = auth.uid());
 
 -- -----------------------------------------------------------------------------
 -- 7. RLS POLICIES — storage.objects

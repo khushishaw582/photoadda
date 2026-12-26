@@ -3,17 +3,31 @@ import { getSession } from "./services/auth.js";
 import { joinGroup } from "./services/groups.js";
 import { safeDecode, getPendingJoin, setPendingJoin, clearPendingJoin } from "./utils/invite.js";
 import { feedPage, setupFeed } from "./pages/feed.js";
+import { myPhotosPage, setupMyPhotos } from "./pages/my-photos.js";
+import { sharedPage, setupShared } from "./pages/shared.js";
+import { findPage, setupFind } from "./pages/find.js";
+import { favoritesPage, setupFavorites } from "./pages/favorites.js";
+import { trashPage, setupTrash } from "./pages/trash.js";
+import { storagePage, setupStorage } from "./pages/storage.js";
 import { uploadPage, setupUpload } from "./pages/upload.js";
 import { groupPage, setupGroup } from "./pages/group.js";
 import { groupsPage, setupGroups } from "./pages/groups.js";
+import { createEventPage, setupCreateEvent } from "./pages/create-event.js";
 import { profilePage, setupProfile } from "./pages/profile.js";
 import { loginPage, signupPage, setupAuthForm } from "./pages/auth.js";
 
 const pages = {
   feed: feedPage,
+  "my-photos": myPhotosPage,
+  shared: sharedPage,
+  find: findPage,
+  favorites: favoritesPage,
+  trash: trashPage,
+  storage: storagePage,
   upload: uploadPage,
   group: groupPage,
   groups: groupsPage,
+  "create-event": createEventPage,
   profile: profilePage,
   login: loginPage,
   signup: signupPage,
@@ -57,15 +71,22 @@ export async function render() {
   document.querySelector(".nav").classList.toggle("hidden", isAuth);
   view.classList.toggle("no-nav", isAuth);
 
-  const navRoute = activeRoute === "group" ? "groups" : activeRoute;
+  const navRoute = (activeRoute === "group" || activeRoute === "create-event") ? "groups" : activeRoute;
   document.querySelectorAll(".nav a").forEach((a) => {
     a.classList.toggle("active", a.dataset.route === navRoute);
   });
 
   if (isAuth) setupAuthForm(route);
   if (activeRoute === "feed") setupFeed();
+  if (activeRoute === "my-photos") setupMyPhotos();
+  if (activeRoute === "shared") setupShared();
+  if (activeRoute === "find") setupFind();
+  if (activeRoute === "favorites") setupFavorites();
+  if (activeRoute === "trash") setupTrash();
+  if (activeRoute === "storage") setupStorage();
   if (route === "upload") setupUpload();
   if (route === "profile") setupProfile();
   if (route === "groups") setupGroups();
+  if (route === "create-event") setupCreateEvent();
   if (route === "group") setupGroup(param);
 }

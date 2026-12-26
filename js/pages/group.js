@@ -7,9 +7,12 @@ import {
   uploadPhoto,
   insertPhotoRecord,
   removePhoto,
-  deletePhotoRecord,
+  softDeletePhoto,
+  getFavoriteIds,
+  addFavorite,
+  removeFavorite,
 } from "../services/storage.js";
-import { say, renderAvatar } from "../utils/dom.js";
+import { say, renderAvatar, createFavButton, setFavButtonState } from "../utils/dom.js";
 import { compress } from "../utils/image.js";
 import { buildInviteLink } from "../utils/invite.js";
 
@@ -114,6 +117,7 @@ export function groupPage() {
           <div class="lightbox-actions">
             <a class="home-btn home-btn-secondary" id="lb-open" target="_blank" rel="noopener">Open</a>
             <a class="home-btn home-btn-secondary" id="lb-download" download>Download</a>
+            <button type="button" class="home-btn home-btn-secondary" id="lb-fav">Favorite</button>
             <button type="button" class="home-btn home-btn-danger" id="lb-delete" hidden>Remove</button>
             <button type="button" class="home-btn home-btn-secondary" data-close="gd-lightbox">Close</button>
           </div>
@@ -151,6 +155,7 @@ export async function setupGroup(groupId) {
   const lbDate = document.getElementById("lb-date");
   const lbOpen = document.getElementById("lb-open");
   const lbDownload = document.getElementById("lb-download");
+  const lbFav = document.getElementById("lb-fav");
   const lbDelete = document.getElementById("lb-delete");
 
   if (!groupId) { location.hash = "#/groups"; return; }
@@ -160,6 +165,7 @@ export async function setupGroup(groupId) {
   let members = [];       // unique [{ user_id, role, name }]
   let profileMap = new Map(); // user_id -> name
   let avatarUrlMap = new Map(); // user_id -> signed avatar URL
+  let favSet = new Set();       // favorited photo IDs
   let myRole = "";
   let activeTab = "photos";
   let photoFilter = "all"; // "all" | "mine"
@@ -294,8 +300,10 @@ export async function setupGroup(groupId) {
     lbOpen.href = photo.url;
     lbDownload.href = photo.url;
     lbDownload.setAttribute("download", `${(group && group.name) || "photo"}-${photo.id}.jpg`);
-    // Only uploader or group admin sees Remove
-    const canDelete = photo.uploader_id === state.currentUser.id || isAdmin();
+    lbFav.textContent = favSet.has(photo.id) ? "Favorited" : "Favorite";
+    lbFav.disabled = false;
+    // Matches RLS "photos update own": only uploader can move photo to Trash
+    const canDelete = photo.uploader_id === state.currentUser.id;
     lbDelete.hidden = !canDelete;
     lbDelete.disabled = false;
     lbDelete.textContent = "Remove";
@@ -536,7 +544,21 @@ export async function setupGroup(groupId) {
         openBtn.addEventListener("click", (e) => { e.stopPropagation(); openLightbox(p); });
 
         overlay.append(tag, openBtn);
-        tile.append(img, overlay);
+
+        const favBtn = createFavButton(favSet.has(p.id), async (btn) => {
+          const wasFav = favSet.has(p.id);
+          btn.disabled = true;
+          const { error: fErr } = wasFav
+            ? await removeFavorite(state.currentUser.id, p.id)
+            : await addFavorite(state.currentUser.id, p.id);
+          btn.disabled = false;
+          if (fErr) { say(msg, fErr.message); return; }
+          if (wasFav) favSet.delete(p.id);
+          else favSet.add(p.id);
+          setFavButtonState(btn, !wasFav);
+        });
+
+        tile.append(img, favBtn, overlay);
         masonry.append(tile);
       });
       wrap.append(masonry);
@@ -695,13 +717,18 @@ export async function setupGroup(groupId) {
   }
 
   async function loadAll() {
-    const [gRes, mRes, pRes] = await Promise.all([
+    const [gRes, mRes, pRes, favRes] = await Promise.all([
       getGroup(groupId),
       listGroupMembers(groupId),
       listGroupPhotos(groupId),
+      getFavoriteIds(state.currentUser.id),
     ]);
 
     if (!isAlive()) return;
+
+    if (favRes && !favRes.error && favRes.data) {
+      favSet = new Set(favRes.data.map((r) => r.photo_id));
+    }
 
     if (gRes.error || !gRes.data) {
       title.textContent = "Group not found";
@@ -844,14 +871,30 @@ export async function setupGroup(groupId) {
     });
   });
 
-  // Authorized photo removal
+  // Lightbox Favorite toggle
+  lbFav.addEventListener("click", async () => {
+    if (!activePhoto) return;
+    const wasFav = favSet.has(activePhoto.id);
+    lbFav.disabled = true;
+    const { error: fErr } = wasFav
+      ? await removeFavorite(state.currentUser.id, activePhoto.id)
+      : await addFavorite(state.currentUser.id, activePhoto.id);
+    lbFav.disabled = false;
+    if (fErr) { say(msg, fErr.message); return; }
+    if (wasFav) favSet.delete(activePhoto.id);
+    else favSet.add(activePhoto.id);
+    lbFav.textContent = wasFav ? "Favorite" : "Favorited";
+    renderTabContent();
+  });
+
+  // Soft-delete photo into Trash (recoverable)
   lbDelete.addEventListener("click", async () => {
     if (!activePhoto) return;
-    if (!confirm("Remove this photo from the group?")) return;
+    if (!confirm("Move this photo to Trash? You can restore it anytime from Trash.")) return;
     lbDelete.disabled = true;
-    lbDelete.textContent = "Removing...";
+    lbDelete.textContent = "Moving...";
 
-    const { error: dbErr } = await deletePhotoRecord(activePhoto.id);
+    const { error: dbErr } = await softDeletePhoto(activePhoto.id);
     if (dbErr) {
       lbDelete.disabled = false;
       lbDelete.textContent = "Remove";
@@ -859,9 +902,8 @@ export async function setupGroup(groupId) {
       return;
     }
 
-    await removePhoto([activePhoto.file_path]);
     closeModal(lightbox);
-    say(msg, "Photo removed.", true);
+    say(msg, "Moved to Trash.", true);
     loadAll();
   });
 

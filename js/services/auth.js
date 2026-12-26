@@ -1,5 +1,6 @@
 import { db } from "./supabase.js";
 import { state } from "../state.js";
+import { SUPABASE_URL, SUPABASE_KEY } from "../config.js";
 
 const AVATAR_CACHE_TTL_MS = 50 * 60 * 1000; // refresh before 1h signed URL expiry
 
@@ -98,4 +99,34 @@ export async function getMyProfileCached(userId, force = false) {
 
 export function updatePassword(password) {
   return db.auth.updateUser({ password });
+}
+
+export function resetPassword(email) {
+  const redirectTo = `${location.origin}${location.pathname}#/login`;
+  return db.auth.resetPasswordForEmail(email, { redirectTo });
+}
+
+export async function isGoogleAuthEnabled() {
+  try {
+    const res = await fetch(`${SUPABASE_URL}/auth/v1/settings`, {
+      headers: { apikey: SUPABASE_KEY },
+    });
+    if (!res.ok) return null;
+    const settings = await res.json();
+    return Boolean(settings && settings.external && settings.external.google);
+  } catch {
+    return null;
+  }
+}
+
+export function signInWithGoogle() {
+  const redirectTo = `${location.origin}${location.pathname}#/feed`;
+  return db.auth.signInWithOAuth({
+    provider: "google",
+    options: { redirectTo },
+  });
+}
+
+export function onAuthStateChange(callback) {
+  return db.auth.onAuthStateChange(callback);
 }
